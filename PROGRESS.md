@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M9 DONE -> Pending candidate details (`Name`, `College/Roll`, `Hard deadline`) & `submission` tag |
-| **Last green commit SHA** | pending M9 commit |
+| **Last green commit SHA** | f02fe3e |
 | **Next concrete action** | Fill candidate Name, College/Roll, and Hard deadline in `SUBMISSION.md` & `PROGRESS.md`, then run final `git tag submission` and push |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -36,7 +36,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
 | M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | 3937f36 |
 | M8 | Evaluation & report | A/B/C | DONE | 237/237 | 94% | PASS | 10a604f |
-| M9 | Hardening & submission | A | DONE | 237/237 | 94% | PASS | m9-hardening |
+| M9 | Hardening & submission | A | DONE | 237/237 | 94% | PASS | f02fe3e |
 
 ---
 
@@ -532,7 +532,7 @@ Started: 2026-12-05 05:00 IST   Finished: 2026-12-05 05:45 IST
 **Known limitations / tech debt:** `BBB_HY|LIQ_LOW` test slice (`n=36`) had `< 30` calibration rows in fold splits and fell back to `POOLED` (`75.0%` coverage), whereas all segments with `n >= 53` achieved `88.8%–95.1%`.
 **Handoff to next module:** M9 (`Hardening & submission`) can verify fresh-clone `docker build && docker run`, elevate all `TESTED` invariants to `VERIFIED`, finalize `README.md` & `SUBMISSION.md` (`<= 800` words), and tag `submission`.
 
-### M9: Hardening & submission      Status: DONE      Branch: m9-hardening      Final SHA: pending merge
+### M9: Hardening & submission      Status: DONE      Branch: m9-hardening      Final SHA: f02fe3e
 Started: 2026-12-05 04:12 IST   Finished: 2026-12-05 04:24 IST
 
 **Plan:**
