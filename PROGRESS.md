@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M7 DONE -> Ready for M8 (Evaluation & report) |
-| **Last green commit SHA** | pending M7 commit |
+| **Last green commit SHA** | 3937f36 |
 | **Next concrete action** | Start M8 on branch `m8-eval`: write E-1 and walkforward/shocks/metrics tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -34,7 +34,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
 | M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
-| M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | pending |
+| M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | 3937f36 |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
 
@@ -453,7 +453,7 @@ Started: 2026-12-05 03:43 IST   Finished: 2026-12-05 03:51 IST
 **Known limitations / tech debt:** None; M6d completes all conformal modules (`M6a`–`M6d`).
 **Handoff to next module:** M7 (`engine/`, `cli.py`, `api/app.py`) can now compose `pricing/`, `curve/`, `data/`, `features/`, `models/`, and `conformal/` end-to-end.
 
-### M7: Engine + CLI + API      Status: DONE      Branch: m7-engine      Final SHA: pending
+### M7: Engine + CLI + API      Status: DONE      Branch: m7-engine      Final SHA: 3937f36
 Started: 2026-12-05 03:54 IST   Finished: 2026-12-05 04:55 IST
 
 **Plan:**
