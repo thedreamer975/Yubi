@@ -73,3 +73,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) `Curve.df(t)` uses continuous compounding `exp(-(y(t)/100) * t)`; (2) inputs with `< 6` tenor points fall back to 4-parameter Nelson-Siegel (`beta3 = 0`), adding `1e-4 * beta2` ridge regularization when `<= 3` points; (3) multi-start `least_squares` (4 seeded starts) stops early when residual cost `< 1e-12` for sub-second fitting.
 **Alternatives considered:** Fitting full 6-parameter NSS on 2-5 points (overfits/ill-conditioned) or fixed 8-start exhaustive runs (>10s per fit).
 **Trade-offs / consequences:** Recovers synthetic NSS curves well within 1 bp (`< 0.01%`) while keeping `fit_nss` fast and deterministic.
+
+## D-014: Synthetic Student-t heteroscedastic process and raw CSV injection defense   [ACCEPTED]   2026-12-05 | M3
+**Context:** Ground-truth synthetic spreads must exhibit realistic illiquidity-driven fat tails and heteroscedasticity, while CSV ingestion must block formula injection without breaking negative numeric yields.
+**Decision:** (1) `generate_synthetic` models spread noise with Student-t (`df=4`) scaled by `3.5 + 24*(1 - L_b) + 1.2*rating_rank` and stratified liquidity `L_b` across `[0.08, 0.95]`, with daily trade probability `0.03 + 0.72 * L_b^1.5`; (2) `sanitize_text_cell` checks raw string prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`) both before and after NFC normalization/stripping on text fields only, leaving numeric fields (`ytm`) free to take negative values.
+**Alternatives considered:** Gaussian synthetic residuals or stripping whitespace before checking `\t`/`\r` prefixes.
+**Trade-offs / consequences:** Properly stresses conformal coverage in the tails and prevents `\t=cmd` formula smuggling while supporting negative yields.

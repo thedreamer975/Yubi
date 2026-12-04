@@ -26,10 +26,10 @@ The agent updates the Status column when a module finishes.
 ## Data (M3)
 | ID | Invariant | Test file | Status |
 |---|---|---|---|
-| D-1 | Loader reports ALL validation errors with row numbers; never crashes on malformed rows (non-strict) | `tests/unit/test_validation.py` | TODO |
-| D-2 | CSV injection payloads (`=cmd`, `+`, `-`, `@`) rejected in text fields | `tests/security/test_csv_injection.py` | TODO |
-| D-3 | Synthetic generator is bit-for-bit deterministic for a fixed seed | `tests/invariants/test_synth_determinism.py` | TODO |
-| D-4 | Synthetic generator's empirical noise is heteroscedastic (variance ↑ as liquidity ↓), which is the point of the data | `tests/unit/test_synth_properties.py` | TODO |
+| D-1 | Loader reports ALL validation errors with row numbers; never crashes on malformed rows (non-strict) | `tests/unit/test_validation.py` | TESTED |
+| D-2 | CSV injection payloads (`=cmd`, `+`, `-`, `@`) rejected in text fields | `tests/security/test_csv_injection.py` | TESTED |
+| D-3 | Synthetic generator is bit-for-bit deterministic for a fixed seed | `tests/invariants/test_synth_determinism.py` | TESTED |
+| D-4 | Synthetic generator's empirical noise is heteroscedastic (variance ↑ as liquidity ↓), which is the point of the data | `tests/unit/test_synth_properties.py` | TESTED |
 
 ## Features (M4)
 | ID | Invariant | Test file | Status |
@@ -62,7 +62,7 @@ The agent updates the Status column when a module finishes.
 |---|---|---|---|
 | S-1 | API returns 4xx (never 500) on malformed input; oversize body/batch rejected; no stack trace in responses | `tests/security/test_api_hardening.py` | TODO |
 | S-2 | No `eval`/`exec`/`pickle`/`yaml.load` (unsafe) in `src/` (static check) | `tests/security/test_forbidden_calls.py` | TESTED |
-| S-3 | Path inputs cannot escape the allowed data directory (traversal rejected) | `tests/security/test_path_traversal.py` | TODO |
+| S-3 | Path inputs cannot escape the allowed data directory (traversal rejected) | `tests/security/test_path_traversal.py` | TESTED |
 | E-1 | `make run` completes < 180 s from a clean clone on the sample data and exits 0 | `tests/integration/test_one_command.py` (+ CI timing) | TODO |
 | E-2 | All dependencies pinned (`==`); lockfile hashes verify; Docker build reproducible | `tests/security/test_pinning.py` | TESTED |
 

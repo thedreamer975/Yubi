@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M2 DONE -> Ready for M3 (Data layer & synthetic generator) |
-| **Last green commit SHA** | 048aac3 |
-| **Next concrete action** | Start M3 on branch `m3-data`: write D-1..D-4 tests first |
+| **Current module** | M3 DONE -> Ready for M4 (Features & comparables) |
+| **Last green commit SHA** | pending M3 commit |
+| **Next concrete action** | Start M4 on branch `m4-features`: write F-1 (no leakage) and F-2 (determinism) tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -27,7 +27,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
-| M3 | Data layer & synthetic generator | A | TODO | - | - | - | - |
+| M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | pending |
 | M4 | Features & comparables | A | TODO | - | - | - | - |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
 | M6a | CQR | A | TODO | - | - | - | - |
@@ -204,6 +204,44 @@ Started: 2026-12-05 02:10 IST   Finished: 2026-12-05 02:20 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** `fit.py` line 11 uses `# type: ignore[import-untyped]` for `scipy.optimize.least_squares` (same `scipy` stub absence as M1).
 **Handoff to next module:** M3 (`data/`) can use `Bond`, `Curve`, `fit_nss`, `to_spread_bps`, `ytm_from_spread`, and `DataValidationError` (already defined in `errors.py`).
+
+### M3: Data layer & synthetic generator      Status: DONE      Branch: m3-data      Final SHA: pending
+Started: 2026-12-05 02:23 IST   Finished: 2026-12-05 02:35 IST
+
+**Plan:**
+1. Write tests first for D-1 (collect all validation errors with row numbers), D-2 (CSV injection rejection), D-3 (synthetic determinism), D-4 (heteroscedastic Student-t noise growing as liquidity falls), S-3 (path traversal confinement), and column-mapping CSV loading.
+2. Implement `src/spreadconformal/data/schema.py` (`BondStatic`, `Trade`, `CurvePoint`, `MarketSnapshot`, `RowError`, `ValidationReport`, `LoadResult`).
+3. Implement `src/spreadconformal/data/validation.py` (CSV injection check, text normalization, numeric/date bounds, duplicate ISIN detection, full error accumulation).
+4. Implement `src/spreadconformal/data/loader.py` (column-mapping CSV adapter with size/row caps and path confinement).
+5. Implement `src/spreadconformal/data/synthetic.py` (seeded generative spread model with AR(1) curve/market factor, issuer random effect, liquidity premium, heteroscedastic Student-t noise, sparse trading, and shock injection) plus `data/sample/` CSVs.
+6. Run gate, security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/data/schema.py`: immutable Pydantic models (`BondStatic`, `Trade`, `CurvePoint`, `MarketSnapshot`, `RowError`, `ValidationReport`, `LoadResult`) and `sanitize_text_cell`.
+- `src/spreadconformal/data/validation.py`: `validate_bond_rows`, `validate_trade_rows`, `validate_curve_rows` collecting all row errors with 1-based CSV line numbers and deterministic duplicate-ISIN flagging.
+- `src/spreadconformal/data/loader.py`: `ColumnMapping`, `load_bonds`, `load_trades`, `load_curve`, `build_snapshot` enforcing `max_file_mb`, `max_rows`, and `resolve_confined_path`.
+- `src/spreadconformal/data/synthetic.py`: `ShockSpec`, `SyntheticDataset`, `generate_synthetic`, `write_sample_csvs` + reproducible `data/sample/{bonds,trades,curve}.csv` (< 1 MB).
+
+**Tested:**
+- Invariants covered: `D-1`, `D-2`, `D-3`, `D-4`, `S-3` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 16 new tests (`test_validation.py`, `test_csv_injection.py`, `test_synth_determinism.py`, `test_synth_properties.py`, `test_path_traversal.py`, `test_loader_mapping.py`)
+- Integration with: M1 pricing + M2 curve via `tests/integration/test_data_sample_integration.py` (loading `data/sample/` and `write_sample_csvs` round-trip)
+- Coverage: 96% overall (`data/validation.py` 100%, `data/synthetic.py` 98%, `data/loader.py` 93%, `data/schema.py` 92%, `data/__init__.py` 100%)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| - | none (gate passed on first run) | - | - |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 2, 3, 5]
+- Findings / fixes: None; CSV injection prefixes (`= + - @ \t \r`), control chars, NaN/inf, out-of-range numerics/dates, file size/row caps, duplicate ISINs, and path traversal all verified by automated tests.
+
+**Decisions made:** `D-014`
+**AI flaws logged:** none
+**Known limitations / tech debt:** `data/sample/` uses 30 bonds x 120 days (< 1 MB) for fast CI/Docker execution; evaluation datasets may require a custom `ColumnMapping` JSON/CLI hook (wired in M7).
+**Handoff to next module:** M4 (`features/`) can rely on `MarketSnapshot` (`bonds`, `trades`, `curves`), `generate_synthetic`, `RATING_ORDER`, and `to_spread_bps` (strictly filtering `trade_date < asof` for F-1).
 
 ---
 
