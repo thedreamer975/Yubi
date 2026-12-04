@@ -14,7 +14,10 @@ COPY requirements.lock pyproject.toml README.md ./
 COPY src ./src
 
 RUN pip install --require-hashes -r requirements.lock && \
-    pip install --no-deps --no-build-isolation .
+    python -m venv /tmp/build-venv && \
+    /tmp/build-venv/bin/pip install setuptools==84.2.1 wheel==0.48.0 && \
+    /tmp/build-venv/bin/pip wheel --no-deps --no-build-isolation -w /tmp/wheels . && \
+    pip install --no-deps /tmp/wheels/*.whl
 
 FROM python:3.12.6-slim AS runtime
 
@@ -23,7 +26,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PATH="/opt/venv/bin:$PATH"
 
-RUN groupadd --system appuser && \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libgomp1 && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --system appuser && \
     useradd --system --gid appuser --create-home appuser && \
     mkdir -p /app/outputs && \
     chown -R appuser:appuser /app
