@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M3 DONE -> Ready for M4 (Features & comparables) |
-| **Last green commit SHA** | pending M3 commit |
+| **Last green commit SHA** | eb86aa5 |
 | **Next concrete action** | Start M4 on branch `m4-features`: write F-1 (no leakage) and F-2 (determinism) tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -27,7 +27,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
-| M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | pending |
+| M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
 | M4 | Features & comparables | A | TODO | - | - | - | - |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
 | M6a | CQR | A | TODO | - | - | - | - |
@@ -205,7 +205,7 @@ Started: 2026-12-05 02:10 IST   Finished: 2026-12-05 02:20 IST
 **Known limitations / tech debt:** `fit.py` line 11 uses `# type: ignore[import-untyped]` for `scipy.optimize.least_squares` (same `scipy` stub absence as M1).
 **Handoff to next module:** M3 (`data/`) can use `Bond`, `Curve`, `fit_nss`, `to_spread_bps`, `ytm_from_spread`, and `DataValidationError` (already defined in `errors.py`).
 
-### M3: Data layer & synthetic generator      Status: DONE      Branch: m3-data      Final SHA: pending
+### M3: Data layer & synthetic generator      Status: DONE      Branch: m3-data      Final SHA: eb86aa5
 Started: 2026-12-05 02:23 IST   Finished: 2026-12-05 02:35 IST
 
 **Plan:**
