@@ -15,7 +15,7 @@
 | **Next concrete action** | Start M1 on branch `m1-pricing`: write invariant tests P-1..P-9 first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
-| **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: ____ |
+| **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
 
 ---
 
