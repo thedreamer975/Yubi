@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M1 DONE -> Ready for M2 (Yield curve NSS) |
-| **Last green commit SHA** | e3af0dd |
-| **Next concrete action** | Start M2 on branch `m2-curve`: write invariant tests C-1, C-2 first |
+| **Current module** | M2 DONE -> Ready for M3 (Data layer & synthetic generator) |
+| **Last green commit SHA** | pending M2 commit |
+| **Next concrete action** | Start M3 on branch `m3-data`: write D-1..D-4 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -26,7 +26,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 |---|---|---|---|---|---|---|---|
 | M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
-| M2 | Yield curve (NSS) | A | TODO | - | - | - | - |
+| M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | pending |
 | M3 | Data layer & synthetic generator | A | TODO | - | - | - | - |
 | M4 | Features & comparables | A | TODO | - | - | - | - |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
@@ -168,6 +168,42 @@ Started: 2026-12-05 01:42 IST   Finished: 2026-12-05 01:55 IST
 **AI flaws logged:** `AI-001`
 **Known limitations / tech debt:** `solver.py` line 9 uses `# type: ignore[import-untyped]` for `scipy.optimize.brentq` because `scipy` lacks bundled stubs in our lockfile; `solver.py` fallback error lines (no-bracket after 40/30 expansions) remain defensive guards.
 **Handoff to next module:** M2 (`curve/`) can import `Bond`, pricing functions, and `PricingError`; `CurveError` is already defined in `spreadconformal.errors`.
+
+### M2: Yield curve (NSS)      Status: DONE      Branch: m2-curve      Final SHA: pending
+Started: 2026-12-05 02:10 IST   Finished: 2026-12-05 02:20 IST
+
+**Plan:**
+1. Write tests first for invariants C-1 (synthetic NSS recovery within 1 bp; DF in (0, 1]), C-2 (`ytm_from_spread(to_spread_bps(y)) == y`), and edge cases (few points falling back to NS, flat/inverted/humped curves, `t -> 0`, invalid inputs).
+2. Implement `src/spreadconformal/curve/nss.py` (`NSSParams`, `nss_yield`, `nss_df` with small-`t` Taylor stabilization and finite/bound checks).
+3. Implement `src/spreadconformal/curve/fit.py` (`Curve`, `fit_nss` via seeded multi-start constrained `scipy.optimize.least_squares` with NS fallback when `< 6` points, `to_spread_bps`, `ytm_from_spread`).
+4. Export public curve API in `src/spreadconformal/curve/__init__.py`.
+5. Run `scripts/gate.py gate`, security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/curve/nss.py`: `NSSParams`, `eval_nss_raw`, `nss_yield`, `nss_df` with Taylor stabilization for `t -> 0+` and strict finiteness/parameter bounds.
+- `src/spreadconformal/curve/fit.py`: `Curve` (`.yield_at()`, `.df()`), `fit_nss` (seeded multi-start constrained least squares with 4-param NS fallback for `< 6` points), `to_spread_bps`, `ytm_from_spread`.
+- `src/spreadconformal/curve/__init__.py`: public curve exports.
+
+**Tested:**
+- Invariants covered: `C-1`, `C-2` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 24 new curve tests (`test_curve_fit.py`, `test_spread_roundtrip.py`, `test_curve_edge_cases.py`)
+- Integration with: M1 `pricing/` (`tests/integration/test_pricing_curve_integration.py` spread -> price -> yield -> spread round-trip)
+- Coverage: 97% overall (`curve/fit.py` 100%, `curve/nss.py` 100%, `curve/__init__.py` 100%)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| - | none (gate passed on first run; optimized `fit_nss` from 125s to 29.7s total suite time) | - | - |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; all tenors, yields, spreads, and NSS parameters validate finiteness and bounds, raising `CurveError` loudly.
+
+**Decisions made:** `D-013`
+**AI flaws logged:** none
+**Known limitations / tech debt:** `fit.py` line 11 uses `# type: ignore[import-untyped]` for `scipy.optimize.least_squares` (same `scipy` stub absence as M1).
+**Handoff to next module:** M3 (`data/`) can use `Bond`, `Curve`, `fit_nss`, `to_spread_bps`, `ytm_from_spread`, and `DataValidationError` (already defined in `errors.py`).
 
 ---
 

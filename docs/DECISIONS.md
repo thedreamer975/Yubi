@@ -67,3 +67,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) Coupon bond discounting uses ICMA street convention `tau_k = (w + k) / f` where `w` is the remaining fraction of the current coupon period; (2) zero-coupon bonds use `f = 1` and, under `ACT/ACT`, anchor a notional annual ICMA period at `maturity_date`; (3) `30/360` implements ISDA 30U/360 with end-of-February rule; (4) `accrued_interest` is capped at `period_coupon` so `0 <= accrued <= one coupon` holds on 184-day `ACT/365F`/`ACT/360` half-years.
 **Alternatives considered:** Uncapped `actual_days / 365` accrued (breaks P-6 on 184-day periods) or raw `year_fraction(settle, cf)` discounting (breaks P-5 par pricing on `ACT/365F`).
 **Trade-offs / consequences:** Satisfies P-1 through P-9 across all 5 conventions while matching standard ICMA/FIMMDA bond math within valuation tolerance.
+
+## D-013: NSS continuous discounting and < 6 point NS fallback   [ACCEPTED]   2026-12-05 | M2
+**Context:** Fitting NSS on sparse G-sec curves (`< 6` tenors) can become underdetermined, and discount factors require a clean compounding convention.
+**Decision:** (1) `Curve.df(t)` uses continuous compounding `exp(-(y(t)/100) * t)`; (2) inputs with `< 6` tenor points fall back to 4-parameter Nelson-Siegel (`beta3 = 0`), adding `1e-4 * beta2` ridge regularization when `<= 3` points; (3) multi-start `least_squares` (4 seeded starts) stops early when residual cost `< 1e-12` for sub-second fitting.
+**Alternatives considered:** Fitting full 6-parameter NSS on 2-5 points (overfits/ill-conditioned) or fixed 8-start exhaustive runs (>10s per fit).
+**Trade-offs / consequences:** Recovers synthetic NSS curves well within 1 bp (`< 0.01%`) while keeping `fit_nss` fast and deterministic.

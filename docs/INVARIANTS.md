@@ -20,8 +20,8 @@ The agent updates the Status column when a module finishes.
 ## Curve (M2)
 | ID | Invariant | Test file | Status |
 |---|---|---|---|
-| C-1 | NSS fit recovers a known synthetic curve within 1 bp; discount factors ∈ (0, 1] | `tests/invariants/test_curve_fit.py` | TODO |
-| C-2 | `ytm_from_spread(to_spread_bps(y)) == y` (round-trip) | `tests/unit/test_spread_roundtrip.py` | TODO |
+| C-1 | NSS fit recovers a known synthetic curve within 1 bp; discount factors ∈ (0, 1] | `tests/invariants/test_curve_fit.py` | TESTED |
+| C-2 | `ytm_from_spread(to_spread_bps(y)) == y` (round-trip) | `tests/unit/test_spread_roundtrip.py` | TESTED |
 
 ## Data (M3)
 | ID | Invariant | Test file | Status |
