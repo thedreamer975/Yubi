@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M7 DONE -> Ready for M8 (Evaluation & report) |
-| **Last green commit SHA** | 3937f36 |
-| **Next concrete action** | Start M8 on branch `m8-eval`: write E-1 and walkforward/shocks/metrics tests first |
+| **Current module** | M8 DONE -> Ready for M9 (Hardening & submission) |
+| **Last green commit SHA** | pending M8 commit |
+| **Next concrete action** | Start M9 on branch `m9-hardening`: final Docker build/run test, `VERIFIED` invariant sweep, `README.md`, `SUBMISSION.md` (<= 800 words), and tag `submission` |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -35,7 +35,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
 | M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
 | M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | 3937f36 |
-| M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
+| M8 | Evaluation & report | A/B/C | DONE | 237/237 | 94% | PASS | pending |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
 
 ---
@@ -43,14 +43,14 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 ## 📈 Headline Metrics (fill as they become available; report exactly as produced)
 | Metric | Value | Seed / data / commit |
 |---|---|---|
-| Marginal coverage (nominal 90%) | - | |
-| Worst-segment coverage (n ≥ n_min) | - | |
-| Avg interval width (bps spread) | - | |
-| MAE vs last-trade baseline | - | |
-| MAE vs matrix-pricing baseline | - | |
-| Abstention rate / coverage-on-answered | - | |
-| Latency p50 / p95 / p99 per bond | - | |
-| `make run` wall time | - | |
+| Marginal coverage (nominal 90%) | 90.42% (0.9042, n=1440) | seed=1337 / 40x120 synth 3-fold WF / pending |
+| Worst-segment coverage (n ≥ n_min) | 75.00% (`BBB_HY\|LIQ_LOW`, n=36, pooled cal fallback); all n>=53 segments 88.8%–95.1% | seed=1337 / 40x120 synth / pending |
+| Avg interval width (bps spread) | 119.86 bps (`LIQ_HIGH` 94.60, `LIQ_MED` 129.26, `LIQ_LOW` 158.01) | seed=1337 / 40x120 synth / pending |
+| MAE vs last-trade baseline | 26.27 bps (price 1.116) vs 34.14 bps (price 1.445) | seed=1337 / 40x120 synth / pending |
+| MAE vs matrix-pricing baseline | 26.27 bps (price 1.116) vs 33.67 bps (price 1.484) | seed=1337 / 40x120 synth / pending |
+| Abstention rate / coverage-on-answered | 8.40% abstained / 90.22% covered (n=1319) | seed=1337 / 40x120 synth / pending |
+| Latency p50 / p95 / p99 per bond | 1.05 / 1.59 / 1.80 ms (901.7 bonds/s) | seed=1337 / Windows Python 3.12 / pending |
+| `make run` wall time | 39.99 s (< 180 s) | `cli run` / pending |
 
 ---
 
@@ -491,6 +491,46 @@ Started: 2026-12-05 03:54 IST   Finished: 2026-12-05 04:55 IST
 **AI flaws logged:** `AI-003`
 **Known limitations / tech debt:** Windows AppContainer sandbox blocks `socket.socketpair()` inside `asyncio`/`TestClient`, so `test_api_hardening.py` runs outside the sandbox locally (passes cleanly on normal terminals and Linux CI).
 **Handoff to next module:** M8 (`eval/`) can drive `ValuationEngine`, `LastTradeBaseline`, `MatrixPricingBaseline`, `ACI`, and `generate_synthetic` across expanding walk-forward folds and shock scenarios, and wire `cli.py run` to `< 3 min` end-to-end execution.
+
+### M8: Evaluation & report      Status: DONE      Branch: m8-eval      Final SHA: pending
+Started: 2026-12-05 05:00 IST   Finished: 2026-12-05 05:45 IST
+
+**Plan:**
+1. Write tests first for E-1 (`make run` / `cli run` completes `< 180s` and exits 0), expanding time-ordered walk-forward splits (no overlap/leakage), metrics (Winkler, pinball, MAE/RMSE, coverage-on-answered, latency), shock injection (+100 bp rate + +400 bp credit jump), and self-contained HTML report (no external links).
+2. Implement `src/spreadconformal/eval/metrics.py` (`pinball_loss`, `winkler_score`, `mae`, `rmse`, `segment_metrics`, `latency_percentiles`, `EvalSummary`).
+3. Implement `src/spreadconformal/eval/walkforward.py` (`make_expanding_folds`, `run_walkforward` comparing Spread-Conformal against `LastTradeBaseline` and `MatrixPricingBaseline`).
+4. Implement `src/spreadconformal/eval/shocks.py` (`run_shock_experiment` comparing static CQR vs ACI under +100 bp parallel rate shock and +400 bp issuer credit jump).
+5. Implement `src/spreadconformal/eval/report.py` (self-contained HTML with inline SVG reliability/liquidity/shock charts and segment/baseline tables) and wire `cli.py run`.
+6. Run gate, record exact headline metrics in `PROGRESS.md`, security review, update `INVARIANTS.md`/`DECISIONS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/eval/metrics.py`: `SegmentEval`, `LiquidityWidthRow`, `EvalSummary`, `pinball_loss`, `winkler_score`, `mae`, `rmse`, `coverage_rate`, `mean_width`, `segment_metrics`, `latency_percentiles`.
+- `src/spreadconformal/eval/walkforward.py`: `WalkForwardFold`, `ReliabilityBin`, `WalkForwardResult`, `make_expanding_folds`, `run_walkforward` (pre-cached leak-free feature frames + expanding chronological splits + baseline comparisons).
+- `src/spreadconformal/eval/shocks.py`: `ShockComparisonResult`, `run_shock_experiment` (+100 bp parallel rate shock + +400 bp issuer credit jump + post-shock spread regime shift comparing static CQR `64.6%` vs ACI `96.5%`).
+- `src/spreadconformal/eval/report.py`: `write_html_report` (zero external assets, inline SVG reliability, width-vs-liquidity, and shock plots) and `write_summary_json`.
+- `src/spreadconformal/cli.py` & `Dockerfile`: wired `cli run` end-to-end (`39.99 s`) and copied `data/sample` into runtime image.
+
+**Tested:**
+- Invariants covered: `E-1` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: `test_eval_metrics.py`, `test_walkforward_and_shocks.py`, `test_one_command.py` (including subprocess `python -m spreadconformal.cli smoke`)
+- Integration with: full pipeline M1–M8 via `cli run` on `data/sample/` + 40x120 synthetic walk-forward + shock experiment
+- Coverage: 94% overall (`eval/` line coverage 96.4%: `metrics.py` 92.8%, `report.py` 98.5%, `shocks.py` 98.9%, `walkforward.py` 96.8%, `__init__.py` 100%)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| 1 | `ruff check` (`F401` in `eval/__init__.py`, 33 `E501` lines) | Unused export in `__all__`; long HTML/SVG f-string lines | Added `make_expanding_folds` to `__all__` and wrapped strings `<= 100` chars |
+| 2 | `python -m spreadconformal.cli run` exited 0 silently | M7 refactor omitted `if __name__ == "__main__": raise SystemExit(main())` (`AI-004`) | Restored `__main__` guard in `cli.py` and added subprocess test |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 2, 3, 5, 7]
+- Findings / fixes: Report HTML escapes all dynamic text (`html.escape`) and embeds zero external links/scripts; output paths confined via `resolve_confined_path`.
+
+**Decisions made:** `D-022`
+**AI flaws logged:** `AI-004`
+**Known limitations / tech debt:** `BBB_HY|LIQ_LOW` test slice (`n=36`) had `< 30` calibration rows in fold splits and fell back to `POOLED` (`75.0%` coverage), whereas all segments with `n >= 53` achieved `88.8%–95.1%`.
+**Handoff to next module:** M9 (`Hardening & submission`) can verify fresh-clone `docker build && docker run`, elevate all `TESTED` invariants to `VERIFIED`, finalize `README.md` & `SUBMISSION.md` (`<= 800` words), and tag `submission`.
 
 ---
 

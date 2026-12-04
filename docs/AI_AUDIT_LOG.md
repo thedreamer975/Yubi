@@ -8,7 +8,7 @@ reviewers will probe this in the defense.
 ## 1. Tools used
 | Tool / Model | Used for | Modules |
 |---|---|---|
-| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a, M6b, M6c, M6d, M7 |
+| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a, M6b, M6c, M6d, M7, M8 |
 | (add others: Copilot, ChatGPT, etc.) | | |
 
 ## 2. Flaw log (append every real AI mistake you catch)
@@ -56,6 +56,13 @@ Why it was wrong:          Reading `request.body()` inside Starlette `BaseHTTPMi
 How it was detected:       Caught by `S-1` (`tests/security/test_api_hardening.py`) hanging in `TestClient` and then raising `TypeError` on `/healthz`.
 Fix:                       Replaced `@app.middleware("http")` with pure ASGI `_SecurityGuardMiddleware` wrapping `receive` without buffering, and passed `telemetry={"tracing": False, "logs": False, "metrics": False}` in `src/spreadconformal/api/app.py`.
 Lesson / guard added:      Use pure ASGI middleware for streaming body-size caps and test endpoints via `TestClient` in `test_api_hardening.py`.
+
+### AI-004: Missing `__main__` entrypoint guard in `cli.py`   Module: M8 (fixing M7)   Date: 2026-12-05
+What the AI produced:      When refactoring `src/spreadconformal/cli.py` in M7, omitted the trailing `if __name__ == "__main__": raise SystemExit(main())` block while tests only called `cli.main([...])` directly.
+Why it was wrong:          `python -m spreadconformal.cli run` (used by `scripts/gate.py run`, `Makefile`, and `Dockerfile` `CMD`) imported `cli.py` and exited `0` silently without executing `main()` or generating outputs.
+How it was detected:       Caught immediately when running `scripts/gate.py run` (`WALL_SEC=2.55s` with missing `outputs/summary.json`) during M8 verification.
+Fix:                       Restored `if __name__ == "__main__": raise SystemExit(main())` in `src/spreadconformal/cli.py` and added `test_cli_module_entrypoint_executes_main` via `subprocess.run` in `tests/integration/test_one_command.py`.
+Lesson / guard added:      Always test CLI entrypoints via `python -m <pkg>.cli` subprocess invocation in addition to calling `main()` in-process.
 
 ## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
 - Tools: …

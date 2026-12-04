@@ -38,6 +38,7 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appuser src ./src
+COPY --chown=appuser:appuser data/sample ./data/sample
 
 USER appuser
 

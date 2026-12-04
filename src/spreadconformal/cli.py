@@ -18,7 +18,11 @@ from spreadconformal.config import (
     resolve_confined_path,
 )
 from spreadconformal.data.loader import build_snapshot, load_bonds, load_curve, load_trades
+from spreadconformal.data.synthetic import generate_synthetic
 from spreadconformal.engine.valuation import ValuationEngine
+from spreadconformal.eval.report import write_html_report, write_summary_json
+from spreadconformal.eval.shocks import run_shock_experiment
+from spreadconformal.eval.walkforward import run_walkforward
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -97,6 +101,44 @@ def _run_value(args: argparse.Namespace, cfg: Settings) -> int:
     return 0
 
 
+def _run_pipeline(cfg: Settings, logger: logging.Logger) -> int:
+    """Run end-to-end sample ingestion, walk-forward calibration, shock stress, and reporting."""
+    sample_dir = cfg.data_dir.resolve() / "sample"
+    if (sample_dir / "bonds.csv").is_file():
+        snap = build_snapshot(
+            load_bonds(Path("bonds.csv"), base_dir=sample_dir, strict=True),
+            load_trades(Path("trades.csv"), base_dir=sample_dir, strict=True),
+            load_curve(Path("curve.csv"), base_dir=sample_dir, strict=True),
+        )
+        asof = max(snap.curves.keys())
+        eng = ValuationEngine.fit(snap, cfg, seed=cfg.seed, asof=asof)
+        sample_vals = eng.value(sorted(snap.bonds.keys()), asof)
+        logger.info("sample_csv_valuations=%d", len(sample_vals))
+
+    ds = generate_synthetic(n_bonds=40, n_days=120, seed=cfg.seed)
+    wf = run_walkforward(ds, cfg, n_folds=3, min_train_days=45, cal_days=25, test_days=12)
+    shock = run_shock_experiment(cfg, n_bonds=25, n_days=105, seed=cfg.seed)
+
+    out_dir = cfg.output_dir.resolve()
+    report_path = resolve_confined_path(Path("report.html"), out_dir)
+    summary_path = resolve_confined_path(Path("summary.json"), out_dir)
+    write_html_report(wf, shock, cfg, report_path)
+    write_summary_json(wf, shock, summary_path)
+
+    s = wf.summary
+    print(
+        f"marginal_coverage={s.marginal_coverage:.4f} "
+        f"answered_coverage={s.coverage_on_answered:.4f} "
+        f"abstention_rate={s.abstention_rate:.4f} "
+        f"avg_width_bps={s.avg_width_bps:.2f} "
+        f"mae_spread_bps={s.mae_spread_bps:.2f} "
+        f"last_trade_mae={s.last_trade_mae_spread_bps:.2f} "
+        f"matrix_mae={s.matrix_mae_spread_bps:.2f}"
+    )
+    print("ok")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point returning process exit code."""
     parser = build_parser()
@@ -106,12 +148,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     logger = logging.getLogger("spreadconformal.cli")
     log_effective_config(cfg, logger)
 
-    if args.command in {"smoke", "run"}:
-        # Full `run` evaluation pipeline connects in M8.
+    if args.command == "smoke":
         print("ok")
         return 0
+
+    if args.command == "run":
+        return _run_pipeline(cfg, logger)
 
     if args.command == "value":
         return _run_value(args, cfg)
 
     return 2  # pragma: no cover
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

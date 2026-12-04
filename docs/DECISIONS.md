@@ -121,3 +121,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) Enforce body-size limits, token-bucket rate limiting, and `X-Request-ID` in pure ASGI `_SecurityGuardMiddleware` with `telemetry` disabled cleanly (`AI-003`); (2) `ValuationEngine.fit` groups observed trades strictly `< asof` by `trade_date`, builds features for each date `td` using only `< td` data, and splits whole date blocks chronologically into train (65%) and held-out calibration (35%); (3) CLI `value` re-instantiates `Settings(...)` after `--alpha`/`--seed` overrides so range validation always runs.
 **Alternatives considered:** `BaseHTTPMiddleware` or row-level random train/cal split.
 **Trade-offs / consequences:** Prevents Starlette deadlocks, guarantees zero calibration leakage, and preserves strict Pydantic startup validation on CLI overrides.
+
+## D-022: OOD scale floor for macro drift and inline-SVG self-contained report   [ACCEPTED]   2026-12-05 | M8
+**Context:** A narrow 45-day training window yields tight min-max spans on slowly varying macro features (`curve_level_pct`, `age_years`), flagging 50% of normal walk-forward test rows as `OUT_OF_SUPPORT`; additionally, HTML reports must work completely offline.
+**Decision:** (1) Set `fit_support` margin floor to `0.35 * max(max - min, 0.25 * max(|mean|, 1.0))` (retaining `OUT_OF_SUPPORT` for extreme inputs like 45Y tenors while reducing walk-forward abstention from 50.3% to 8.4%); (2) render `report.html` with pure inline SVG charts and zero external CSS/JS/CDN assets.
+**Alternatives considered:** Dropping macro features from `fit_support` or embedding matplotlib PNGs (slower and adds extra runtime dependency).
+**Trade-offs / consequences:** Fast (< 5 ms) deterministic reporting and calibrated abstention (`8.4%` abstention, `90.2%` answered coverage).

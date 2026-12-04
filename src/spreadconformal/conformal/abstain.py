@@ -52,7 +52,7 @@ def fit_support(
     X_train: pd.DataFrame | NDArray[np.float64],  # noqa: N803
     *,
     feature_names: tuple[str, ...] | None = None,
-    margin_frac: float = 0.15,
+    margin_frac: float = 0.35,
 ) -> SupportBounds:
     """Fit marginal feature support bounds and regularized Mahalanobis threshold on `X_train`."""
     if isinstance(X_train, pd.DataFrame):
@@ -67,14 +67,14 @@ def fit_support(
     if not np.all(np.isfinite(arr)):
         raise DataValidationError("fit_support input contains NaN or infinite values.")
 
+    mean = np.mean(arr, axis=0)
     mins = np.min(arr, axis=0)
     maxs = np.max(arr, axis=0)
-    spans = np.maximum(maxs - mins, 1e-6)
+    # Enforce a scale floor relative to |mean| so narrow-range macro features allow normal drift.
+    spans = np.maximum(maxs - mins, 0.25 * np.maximum(np.abs(mean), 1.0))
     margins = margin_frac * spans
     low_bounds = mins - margins
     high_bounds = maxs + margins
-
-    mean = np.mean(arr, axis=0)
     cov = np.cov(arr, rowvar=False)
     if cov.ndim == 0:
         cov = np.array([[float(cov)]], dtype=np.float64)
