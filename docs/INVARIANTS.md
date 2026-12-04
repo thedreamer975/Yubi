@@ -7,15 +7,15 @@ The agent updates the Status column when a module finishes.
 ## Pricing (M1)
 | ID | Invariant | Test file | Status |
 |---|---|---|---|
-| P-1 | `yield_from_price(clean_price(y)) == y` within 1e-8 across a grid of coupons, tenors, frequencies, conventions (property-based) | `tests/invariants/test_pricing_roundtrip.py` | TODO |
-| P-2 | Price strictly decreasing in yield | `tests/invariants/test_pricing_monotone.py` | TODO |
-| P-3 | Pull-to-par: as settle → maturity, clean price → 100 (ex final coupon) | `tests/invariants/test_pull_to_par.py` | TODO |
-| P-4 | Zero-coupon price equals the closed-form `100·(1+y/f)^(−f·τ)` | `tests/unit/test_zero_coupon.py` | TODO |
-| P-5 | A bond with coupon == yield on a coupon date prices at par (100) | `tests/invariants/test_par_bond.py` | TODO |
-| P-6 | `0 ≤ accrued ≤ one coupon`; accrued = 0 on a coupon date; `dirty = clean + accrued` | `tests/unit/test_accrued.py` | TODO |
-| P-7 | Day-count reference values (30/360 month-end, Feb-29, ACT/ACT ICMA) match published examples | `tests/unit/test_daycount.py` | TODO |
-| P-8 | Schedule dates strictly increasing; last == maturity; sum of cash flows == coupons·n + face | `tests/unit/test_schedule.py` | TODO |
-| P-9 | Modified duration ≈ −(1/P)·dP/dy (central finite difference, tol 1e-6); convexity > 0 | `tests/invariants/test_greeks.py` | TODO |
+| P-1 | `yield_from_price(clean_price(y)) == y` within 1e-8 across a grid of coupons, tenors, frequencies, conventions (property-based) | `tests/invariants/test_pricing_roundtrip.py` | TESTED |
+| P-2 | Price strictly decreasing in yield | `tests/invariants/test_pricing_monotone.py` | TESTED |
+| P-3 | Pull-to-par: as settle → maturity, clean price → 100 (ex final coupon) | `tests/invariants/test_pull_to_par.py` | TESTED |
+| P-4 | Zero-coupon price equals the closed-form `100·(1+y/f)^(−f·τ)` | `tests/unit/test_zero_coupon.py` | TESTED |
+| P-5 | A bond with coupon == yield on a coupon date prices at par (100) | `tests/invariants/test_par_bond.py` | TESTED |
+| P-6 | `0 ≤ accrued ≤ one coupon`; accrued = 0 on a coupon date; `dirty = clean + accrued` | `tests/unit/test_accrued.py` | TESTED |
+| P-7 | Day-count reference values (30/360 month-end, Feb-29, ACT/ACT ICMA) match published examples | `tests/unit/test_daycount.py` | TESTED |
+| P-8 | Schedule dates strictly increasing; last == maturity; sum of cash flows == coupons·n + face | `tests/unit/test_schedule.py` | TESTED |
+| P-9 | Modified duration ≈ −(1/P)·dP/dy (central finite difference, tol 1e-6); convexity > 0 | `tests/invariants/test_greeks.py` | TESTED |
 
 ## Curve (M2)
 | ID | Invariant | Test file | Status |

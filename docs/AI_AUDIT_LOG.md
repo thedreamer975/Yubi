@@ -8,7 +8,7 @@ reviewers will probe this in the defense.
 ## 1. Tools used
 | Tool / Model | Used for | Modules |
 |---|---|---|
-| (e.g. Claude, via claude.ai / Claude Code) | Planning, scaffolding, code generation, test writing | all |
+| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1 |
 | (add others: Copilot, ChatGPT, etc.) | | |
 
 ## 2. Flaw log (append every real AI mistake you catch)
@@ -35,6 +35,13 @@ Lesson / guard added:      <the regression test or rule that prevents recurrence
 
 ### Logged flaws
 <!-- Agent: append entries here. At least ONE real entry must exist before submission. -->
+
+### AI-001: Missing ICMA reference period for zero-coupon ACT/ACT bonds   Module: M1   Date: 2026-12-05
+What the AI produced:      In `_discount_schedule` (`bond.py`), zero-coupon bonds (`frequency == 0`) called `year_fraction(settle, maturity, daycount)` without passing `ref_start`, `ref_end`, or `freq`, assuming only coupon bonds use `ACT/ACT` ICMA parameters.
+Why it was wrong:          `year_fraction(..., "ACT/ACT")` requires a reference period and frequency; omitting them caused every `ACT/ACT` zero-coupon valuation to raise `PricingError` instead of pricing with a notional annual (`f = 1`) ICMA period.
+How it was detected:       Caught immediately by `P-2` (`test_pricing_monotone.py[ACT/ACT-0]`) and `P-1` Hypothesis property tests (`test_pricing_roundtrip.py`).
+Fix:                       Anchored a notional annual ICMA period `(add_months(maturity, -12), maturity, freq=1)` for zero-coupon `ACT/ACT` bonds in `src/spreadconformal/pricing/bond.py` (documented in `D-012`).
+Lesson / guard added:      Property-based tests must always cross-product `frequency=0` with every supported day-count convention, including `ACT/ACT`.
 
 ## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
 - Tools: …
