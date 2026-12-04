@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M6a DONE -> Ready for M6b (Mondrian calibration) |
-| **Last green commit SHA** | pending M6a commit |
+| **Last green commit SHA** | 717dae4 |
 | **Next concrete action** | Start M6b on branch `m6b-mondrian`: write M-4 and M-5 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -30,7 +30,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
-| M6a | CQR | A | DONE | 217/217 | 95% | PASS | pending |
+| M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
@@ -316,7 +316,7 @@ Started: 2026-12-05 02:51 IST   Finished: 2026-12-05 03:02 IST
 **Known limitations / tech debt:** LightGBM quantile hyperparameters are fixed defaults (time-ordered CV tuning can be wired if needed later without touching test folds).
 **Handoff to next module:** M6a (`conformal/cqr.py`) can consume `QuantilePreds` (`q_lo`, `q_med`, `q_hi`) from `SpreadQuantileModel`.
 
-### M6a: CQR      Status: DONE      Branch: m6a-cqr      Final SHA: pending
+### M6a: CQR      Status: DONE      Branch: m6a-cqr      Final SHA: 717dae4
 Started: 2026-12-05 03:06 IST   Finished: 2026-12-05 03:15 IST
 
 **Plan:**
