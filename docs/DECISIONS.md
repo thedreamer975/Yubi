@@ -79,3 +79,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) `generate_synthetic` models spread noise with Student-t (`df=4`) scaled by `3.5 + 24*(1 - L_b) + 1.2*rating_rank` and stratified liquidity `L_b` across `[0.08, 0.95]`, with daily trade probability `0.03 + 0.72 * L_b^1.5`; (2) `sanitize_text_cell` checks raw string prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`) both before and after NFC normalization/stripping on text fields only, leaving numeric fields (`ytm`) free to take negative values.
 **Alternatives considered:** Gaussian synthetic residuals or stripping whitespace before checking `\t`/`\r` prefixes.
 **Trade-offs / consequences:** Properly stresses conformal coverage in the tails and prevents `\t=cmd` formula smuggling while supporting negative yields.
+
+## D-015: Strict `< asof` curve & trade filtering and Kish ESS comparables   [ACCEPTED]   2026-12-05 | M4
+**Context:** Preventing future leakage (F-1) requires ensuring neither trades nor benchmark curve observations at or after `asof` influence feature construction, while sparse peers require an explicit sample-size measure.
+**Decision:** (1) `features.build` and `features.comparables` strictly filter both trades and curves to `date < asof` (even when pre-fitted `curves_by_date` is supplied); (2) peer comparables take each eligible peer's latest trade `< asof` weighted by `exp(-age * ln(2)/halflife) * similarity`, summarizing evidence with Kish `ESS = (sum w)^2 / sum(w^2)`; (3) ratings map into 3 Mondrian buckets (`AAA_AA`, `A`, `BBB_HY`) crossed with 3 liquidity tiers (`LIQ_LOW`, `LIQ_MED`, `LIQ_HIGH`).
+**Alternatives considered:** Using `asof`'s curve inside `features.build` (would fail F-1 when curve at `asof` is perturbed) or weighting all historical trades per peer (allows one liquid peer to dominate ESS).
+**Trade-offs / consequences:** Guarantees F-1 and F-2 strictly while keeping feature builds fast via pre-indexed latest trades.

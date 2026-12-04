@@ -9,7 +9,7 @@ from typing import overload
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import least_squares  # type: ignore[import-untyped]
+from scipy.optimize import least_squares
 
 from spreadconformal.curve.nss import NSSParams, eval_nss_raw, nss_df, nss_yield
 from spreadconformal.errors import CurveError

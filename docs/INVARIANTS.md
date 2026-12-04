@@ -34,8 +34,8 @@ The agent updates the Status column when a module finishes.
 ## Features (M4)
 | ID | Invariant | Test file | Status |
 |---|---|---|---|
-| F-1 | **No future leakage**: perturbing any data with timestamp ≥ asof does not change features for asof | `tests/invariants/test_no_leakage.py` | TODO |
-| F-2 | Feature build is deterministic and order-independent of input rows | `tests/invariants/test_feature_determinism.py` | TODO |
+| F-1 | **No future leakage**: perturbing any data with timestamp ≥ asof does not change features for asof | `tests/invariants/test_no_leakage.py` | TESTED |
+| F-2 | Feature build is deterministic and order-independent of input rows | `tests/invariants/test_feature_determinism.py` | TESTED |
 
 ## Model (M5)
 | ID | Invariant | Test file | Status |

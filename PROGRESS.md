@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M3 DONE -> Ready for M4 (Features & comparables) |
-| **Last green commit SHA** | eb86aa5 |
-| **Next concrete action** | Start M4 on branch `m4-features`: write F-1 (no leakage) and F-2 (determinism) tests first |
+| **Current module** | M4 DONE -> Ready for M5 (Base quantile model) |
+| **Last green commit SHA** | pending M4 commit |
+| **Next concrete action** | Start M5 on branch `m5-models`: write B-1..B-3 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -28,7 +28,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
-| M4 | Features & comparables | A | TODO | - | - | - | - |
+| M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | pending |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
 | M6a | CQR | A | TODO | - | - | - | - |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
@@ -242,6 +242,43 @@ Started: 2026-12-05 02:23 IST   Finished: 2026-12-05 02:35 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** `data/sample/` uses 30 bonds x 120 days (< 1 MB) for fast CI/Docker execution; evaluation datasets may require a custom `ColumnMapping` JSON/CLI hook (wired in M7).
 **Handoff to next module:** M4 (`features/`) can rely on `MarketSnapshot` (`bonds`, `trades`, `curves`), `generate_synthetic`, `RATING_ORDER`, and `to_spread_bps` (strictly filtering `trade_date < asof` for F-1).
+
+### M4: Features & comparables      Status: DONE      Branch: m4-features      Final SHA: pending
+Started: 2026-12-05 02:36 IST   Finished: 2026-12-05 02:48 IST
+
+**Plan:**
+1. Write tests first for F-1 (perturbing trades/curves with timestamp `>= asof` leaves features unchanged), F-2 (determinism and input row-order independence), liquidity metrics/tiers, and comparables ESS/weighting.
+2. Implement `src/spreadconformal/features/liquidity.py` (`LiquidityFeatures`, `compute_liquidity_features`).
+3. Implement `src/spreadconformal/features/comparables.py` (`Comparable`, `find_comparables`, `summarize_comparables` with exponential age decay, similarity weights, and Kish ESS).
+4. Implement `src/spreadconformal/features/build.py` (`FeatureFrame`, `build_features` strictly filtering `< asof`, zero NaNs, deterministic column schema).
+5. Run gate, security review, integration test on `data/sample/`, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/features/liquidity.py`: `LiquidityFeatures`, `classify_liquidity_tier`, `compute_liquidity_features` (recency, 30/90d counts & volume, `[0, 1]` score, `LIQ_LOW`/`LIQ_MED`/`LIQ_HIGH`).
+- `src/spreadconformal/features/comparables.py`: `Comparable`, `fit_historical_curves`, `resolve_curve_on_or_before`, `trade_spread_bps`, `find_comparables`, `summarize_comparables` (time-decayed similarity weights and Kish ESS).
+- `src/spreadconformal/features/build.py`: `FEATURE_COLUMNS` (22 float64 features), `FeatureFrame`, `rating_bucket`, `build_features` (strict `< asof` filtering, zero NaNs, order-independent).
+
+**Tested:**
+- Invariants covered: `F-1`, `F-2` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 5 new unit/invariant tests (`test_no_leakage.py`, `test_feature_determinism.py`, `test_liquidity.py`, `test_comparables.py`)
+- Integration with: M3 `data/sample/` CSVs via `tests/integration/test_features_sample_integration.py`
+- Coverage: 95% overall (`features/liquidity.py` 100%, `build.py` 90%, `comparables.py` 87%, `__init__.py` 100% — 95.3% line coverage across `features/`)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| 1 | `ruff check` (1 E501 line in `test_no_leakage.py`) | Comment line 101 chars | Wrapped comment <= 100 chars |
+| 2 | `mypy --strict` (`import-untyped` on `pandas`) | `pandas-stubs` not in lockfile | Added `[[tool.mypy.overrides]]` in `pyproject.toml` for `scipy.*`, `pandas.*`, `lightgbm.*` and removed inline `# type: ignore` |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; strict `< asof` filtering prevents future data leakage, finite float64 checks guard all feature outputs, and unknown ISINs raise `DataValidationError`.
+
+**Decisions made:** `D-015`
+**AI flaws logged:** none
+**Known limitations / tech debt:** `pyproject.toml` emits a benign `mypy` note for `lightgbm.*` until M5 imports LightGBM.
+**Handoff to next module:** M5 (`models/`) can consume `FeatureFrame.X` (22 finite float64 columns) and `MarketSnapshot`/`Curve` to train LightGBM quantile spread regressors and last-trade / matrix-pricing baselines.
 
 ---
 

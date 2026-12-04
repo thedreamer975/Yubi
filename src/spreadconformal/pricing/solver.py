@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from datetime import date
 
-from scipy.optimize import brentq  # type: ignore[import-untyped]
+from scipy.optimize import brentq
 
 from spreadconformal.errors import PricingError
 from spreadconformal.pricing.bond import Bond, clean_price, dirty_price, modified_duration
