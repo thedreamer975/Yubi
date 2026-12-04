@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M4 DONE -> Ready for M5 (Base quantile model) |
-| **Last green commit SHA** | pending M4 commit |
+| **Last green commit SHA** | 4f56f6c |
 | **Next concrete action** | Start M5 on branch `m5-models`: write B-1..B-3 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -28,7 +28,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
-| M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | pending |
+| M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
 | M6a | CQR | A | TODO | - | - | - | - |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
@@ -243,7 +243,7 @@ Started: 2026-12-05 02:23 IST   Finished: 2026-12-05 02:35 IST
 **Known limitations / tech debt:** `data/sample/` uses 30 bonds x 120 days (< 1 MB) for fast CI/Docker execution; evaluation datasets may require a custom `ColumnMapping` JSON/CLI hook (wired in M7).
 **Handoff to next module:** M4 (`features/`) can rely on `MarketSnapshot` (`bonds`, `trades`, `curves`), `generate_synthetic`, `RATING_ORDER`, and `to_spread_bps` (strictly filtering `trade_date < asof` for F-1).
 
-### M4: Features & comparables      Status: DONE      Branch: m4-features      Final SHA: pending
+### M4: Features & comparables      Status: DONE      Branch: m4-features      Final SHA: 4f56f6c
 Started: 2026-12-05 02:36 IST   Finished: 2026-12-05 02:48 IST
 
 **Plan:**
