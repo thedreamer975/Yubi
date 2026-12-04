@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M6d DONE -> Ready for M7 (Valuation engine, CLI, API) |
-| **Last green commit SHA** | pending M6d commit |
+| **Last green commit SHA** | 77a18d7 |
 | **Next concrete action** | Start M7 on branch `m7-engine`: write M-2, M-6, S-1 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -33,7 +33,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
-| M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | pending |
+| M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
@@ -419,7 +419,7 @@ Started: 2026-12-05 03:30 IST   Finished: 2026-12-05 03:40 IST
 **Known limitations / tech debt:** Max spread width cap defaults to `500.0` bps (configurable parameter on `decide_abstain`).
 **Handoff to next module:** M6d (`conformal/aci.py`) completes the conformal layer with online adaptive `alpha_t` tracking.
 
-### M6d: ACI (drift)      Status: DONE      Branch: m6d-aci      Final SHA: pending
+### M6d: ACI (drift)      Status: DONE      Branch: m6d-aci      Final SHA: 77a18d7
 Started: 2026-12-05 03:43 IST   Finished: 2026-12-05 03:51 IST
 
 **Plan:**
