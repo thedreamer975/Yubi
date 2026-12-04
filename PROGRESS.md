@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M0 DONE -> Ready for M1 (Pricing core) |
-| **Last green commit SHA** | pending M0 commit |
+| **Last green commit SHA** | 378faba |
 | **Next concrete action** | Start M1 on branch `m1-pricing`: write invariant tests P-1..P-9 first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -24,7 +24,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 
 | # | Module | Tier | Status | Tests (pass/total) | Coverage | Security review | Last SHA |
 |---|---|---|---|---|---|---|---|
-| M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | pending |
+| M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
 | M1 | Pricing core | A | TODO | - | - | - | - |
 | M2 | Yield curve (NSS) | A | TODO | - | - | - | - |
 | M3 | Data layer & synthetic generator | A | TODO | - | - | - | - |
@@ -93,7 +93,7 @@ Started: <time>   Finished: <time>
 ### Module entries
 <!-- Agent: append below, newest at the bottom. -->
 
-### M0: Scaffold & tooling      Status: DONE      Branch: m0-scaffold      Final SHA: pending
+### M0: Scaffold & tooling      Status: DONE      Branch: m0-scaffold      Final SHA: 378faba
 Started: 2026-12-05 01:50 IST   Finished: 2026-12-05 02:05 IST
 
 **Plan:**
