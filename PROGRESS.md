@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M2 DONE -> Ready for M3 (Data layer & synthetic generator) |
-| **Last green commit SHA** | pending M2 commit |
+| **Last green commit SHA** | 048aac3 |
 | **Next concrete action** | Start M3 on branch `m3-data`: write D-1..D-4 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -26,7 +26,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 |---|---|---|---|---|---|---|---|
 | M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
 | M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
-| M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | pending |
+| M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
 | M3 | Data layer & synthetic generator | A | TODO | - | - | - | - |
 | M4 | Features & comparables | A | TODO | - | - | - | - |
 | M5 | Base quantile model | A | TODO | - | - | - | - |
@@ -169,7 +169,7 @@ Started: 2026-12-05 01:42 IST   Finished: 2026-12-05 01:55 IST
 **Known limitations / tech debt:** `solver.py` line 9 uses `# type: ignore[import-untyped]` for `scipy.optimize.brentq` because `scipy` lacks bundled stubs in our lockfile; `solver.py` fallback error lines (no-bracket after 40/30 expansions) remain defensive guards.
 **Handoff to next module:** M2 (`curve/`) can import `Bond`, pricing functions, and `PricingError`; `CurveError` is already defined in `spreadconformal.errors`.
 
-### M2: Yield curve (NSS)      Status: DONE      Branch: m2-curve      Final SHA: pending
+### M2: Yield curve (NSS)      Status: DONE      Branch: m2-curve      Final SHA: 048aac3
 Started: 2026-12-05 02:10 IST   Finished: 2026-12-05 02:20 IST
 
 **Plan:**
