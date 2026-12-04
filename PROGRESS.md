@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M1 DONE -> Ready for M2 (Yield curve NSS) |
-| **Last green commit SHA** | pending M1 commit |
+| **Last green commit SHA** | e3af0dd |
 | **Next concrete action** | Start M2 on branch `m2-curve`: write invariant tests C-1, C-2 first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -25,7 +25,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | # | Module | Tier | Status | Tests (pass/total) | Coverage | Security review | Last SHA |
 |---|---|---|---|---|---|---|---|
 | M0 | Scaffold & tooling | A | DONE | 26/26 | 97% | PASS | 378faba |
-| M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | pending |
+| M1 | Pricing core | A | DONE | 158/158 | 96% | PASS | e3af0dd |
 | M2 | Yield curve (NSS) | A | TODO | - | - | - | - |
 | M3 | Data layer & synthetic generator | A | TODO | - | - | - | - |
 | M4 | Features & comparables | A | TODO | - | - | - | - |
@@ -129,7 +129,7 @@ Started: 2026-12-05 01:50 IST   Finished: 2026-12-05 02:05 IST
 **Known limitations / tech debt:** `docker` is not installed locally, so `docker build` is verified by Dockerfile static checks and CI rather than local execution; no `origin` git remote is configured yet for `git push`.
 **Handoff to next module:** M1 (`pricing/`) can rely on `spreadconformal.errors.PricingError`, `Settings`, strict `mypy`/`ruff` tooling, and `scripts/gate.py gate --skip-pip-audit` + `pip-audit`.
 
-### M1: Pricing core      Status: DONE      Branch: m1-pricing      Final SHA: pending
+### M1: Pricing core      Status: DONE      Branch: m1-pricing      Final SHA: e3af0dd
 Started: 2026-12-05 01:42 IST   Finished: 2026-12-05 01:55 IST
 
 **Plan:**
