@@ -65,5 +65,5 @@ Fix:                       Restored `if __name__ == "__main__": raise SystemExit
 Lesson / guard added:      Always test CLI entrypoints via `python -m <pkg>.cli` subprocess invocation in addition to calling `main()` in-process.
 
 ## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
-- Tools: …
-- Flaw highlighted in SUBMISSION.md: AI-XXX, with one-paragraph diagnosis and fix.
+- Tools: Gemini 4 Hydrogen (Antigravity) across M0–M9.
+- Flaw highlighted in SUBMISSION.md: `AI-002` (liquidity volume score compression starving `LIQ_LOW` in Mondrian CQR, caught by `M-5` and fixed by re-anchoring volume to `1e5` and tightening recency half-life to 15 days), with references to `AI-001`, `AI-003`, and `AI-004`.
