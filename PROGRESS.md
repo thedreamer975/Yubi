@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M5 DONE -> Ready for M6a (CQR) |
-| **Last green commit SHA** | pending M5 commit |
+| **Last green commit SHA** | 3984931 |
 | **Next concrete action** | Start M6a on branch `m6a-cqr`: write M-1, M-3, M-8 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -29,7 +29,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
-| M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | pending |
+| M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
 | M6a | CQR | A | TODO | - | - | - | - |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
@@ -280,7 +280,7 @@ Started: 2026-12-05 02:36 IST   Finished: 2026-12-05 02:48 IST
 **Known limitations / tech debt:** `pyproject.toml` emits a benign `mypy` note for `lightgbm.*` until M5 imports LightGBM.
 **Handoff to next module:** M5 (`models/`) can consume `FeatureFrame.X` (22 finite float64 columns) and `MarketSnapshot`/`Curve` to train LightGBM quantile spread regressors and last-trade / matrix-pricing baselines.
 
-### M5: Base quantile model      Status: DONE      Branch: m5-models      Final SHA: pending
+### M5: Base quantile model      Status: DONE      Branch: m5-models      Final SHA: 3984931
 Started: 2026-12-05 02:51 IST   Finished: 2026-12-05 03:02 IST
 
 **Plan:**
