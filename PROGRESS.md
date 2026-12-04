@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M8 DONE -> Ready for M9 (Hardening & submission) |
-| **Last green commit SHA** | pending M8 commit |
+| **Last green commit SHA** | 10a604f |
 | **Next concrete action** | Start M9 on branch `m9-hardening`: final Docker build/run test, `VERIFIED` invariant sweep, `README.md`, `SUBMISSION.md` (<= 800 words), and tag `submission` |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -35,7 +35,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
 | M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
 | M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | 3937f36 |
-| M8 | Evaluation & report | A/B/C | DONE | 237/237 | 94% | PASS | pending |
+| M8 | Evaluation & report | A/B/C | DONE | 237/237 | 94% | PASS | 10a604f |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
 
 ---
@@ -43,14 +43,14 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 ## 📈 Headline Metrics (fill as they become available; report exactly as produced)
 | Metric | Value | Seed / data / commit |
 |---|---|---|
-| Marginal coverage (nominal 90%) | 90.42% (0.9042, n=1440) | seed=1337 / 40x120 synth 3-fold WF / pending |
-| Worst-segment coverage (n ≥ n_min) | 75.00% (`BBB_HY\|LIQ_LOW`, n=36, pooled cal fallback); all n>=53 segments 88.8%–95.1% | seed=1337 / 40x120 synth / pending |
-| Avg interval width (bps spread) | 119.86 bps (`LIQ_HIGH` 94.60, `LIQ_MED` 129.26, `LIQ_LOW` 158.01) | seed=1337 / 40x120 synth / pending |
-| MAE vs last-trade baseline | 26.27 bps (price 1.116) vs 34.14 bps (price 1.445) | seed=1337 / 40x120 synth / pending |
-| MAE vs matrix-pricing baseline | 26.27 bps (price 1.116) vs 33.67 bps (price 1.484) | seed=1337 / 40x120 synth / pending |
-| Abstention rate / coverage-on-answered | 8.40% abstained / 90.22% covered (n=1319) | seed=1337 / 40x120 synth / pending |
-| Latency p50 / p95 / p99 per bond | 1.05 / 1.59 / 1.80 ms (901.7 bonds/s) | seed=1337 / Windows Python 3.12 / pending |
-| `make run` wall time | 39.99 s (< 180 s) | `cli run` / pending |
+| Marginal coverage (nominal 90%) | 90.42% (0.9042, n=1440) | seed=1337 / 40x120 synth 3-fold WF / 10a604f |
+| Worst-segment coverage (n ≥ n_min) | 75.00% (`BBB_HY\|LIQ_LOW`, n=36, pooled cal fallback); all n>=53 segments 88.8%–95.1% | seed=1337 / 40x120 synth / 10a604f |
+| Avg interval width (bps spread) | 119.86 bps (`LIQ_HIGH` 94.60, `LIQ_MED` 129.26, `LIQ_LOW` 158.01) | seed=1337 / 40x120 synth / 10a604f |
+| MAE vs last-trade baseline | 26.27 bps (price 1.116) vs 34.14 bps (price 1.445) | seed=1337 / 40x120 synth / 10a604f |
+| MAE vs matrix-pricing baseline | 26.27 bps (price 1.116) vs 33.67 bps (price 1.484) | seed=1337 / 40x120 synth / 10a604f |
+| Abstention rate / coverage-on-answered | 8.40% abstained / 90.22% covered (n=1319) | seed=1337 / 40x120 synth / 10a604f |
+| Latency p50 / p95 / p99 per bond | 1.05 / 1.59 / 1.80 ms (901.7 bonds/s) | seed=1337 / Windows Python 3.12 / 10a604f |
+| `make run` wall time | 39.99 s (< 180 s) | `cli run` / 10a604f |
 
 ---
 
@@ -492,7 +492,7 @@ Started: 2026-12-05 03:54 IST   Finished: 2026-12-05 04:55 IST
 **Known limitations / tech debt:** Windows AppContainer sandbox blocks `socket.socketpair()` inside `asyncio`/`TestClient`, so `test_api_hardening.py` runs outside the sandbox locally (passes cleanly on normal terminals and Linux CI).
 **Handoff to next module:** M8 (`eval/`) can drive `ValuationEngine`, `LastTradeBaseline`, `MatrixPricingBaseline`, `ACI`, and `generate_synthetic` across expanding walk-forward folds and shock scenarios, and wire `cli.py run` to `< 3 min` end-to-end execution.
 
-### M8: Evaluation & report      Status: DONE      Branch: m8-eval      Final SHA: pending
+### M8: Evaluation & report      Status: DONE      Branch: m8-eval      Final SHA: 10a604f
 Started: 2026-12-05 05:00 IST   Finished: 2026-12-05 05:45 IST
 
 **Plan:**
