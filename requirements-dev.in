@@ -1,0 +1,10 @@
+-r requirements.in
+pytest==9.2.0
+pytest-cov==7.1.0
+hypothesis==6.170.28
+ruff==0.17.6
+mypy==2.4.1
+bandit==1.9.4
+pip-audit==2.10.1
+pip-tools==7.7.0
+httpx==0.29.0

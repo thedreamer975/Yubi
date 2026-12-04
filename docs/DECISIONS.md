@@ -55,3 +55,9 @@ Trade-offs / consequences: ...
 
 ---
 <!-- Agent: append new decisions below. -->
+
+## D-011: Python 3.12.6 parity, derived CODE_STYLE.md, and cross-platform gate runner   [ACCEPTED]   2026-12-05 | M0
+**Context:** Target environment runs Windows with Python 3.12.6 and lacks `make`, `uv`, `docker`, and an attached `docs/CODE_STYLE.md`.
+**Decision:** (1) Pin `.python-version` to `3.12.6` and `Dockerfile` to `python:3.12.6-slim` while keeping Python 3.11-compatible syntax (`requires-python = ">=3.11,<3.13"`, `ruff`/`mypy` target `py311`); (2) derive `docs/CODE_STYLE.md` directly from `docs/AGENT_INSTRUCTIONS.md` §2; (3) add `scripts/gate.py` mirrored by `Makefile` so every gate target runs identically on Windows and Linux CI; (4) run `pip-audit --no-deps --disable-pip -r requirements.lock` because all transitives are already locked with hashes.
+**Alternatives considered:** Installing Python 3.11 alongside 3.12 or duplicating shell logic in PowerShell scripts.
+**Trade-offs / consequences:** Local `.venv` and Docker runtime use matching 3.12.6 ABI; `docker build` remains verified statically and via CI rather than locally until Docker is installed.
