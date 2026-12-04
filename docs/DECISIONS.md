@@ -103,3 +103,9 @@ Trade-offs / consequences: ...
 **Decision:** Rescaled `liquidity_score` (`0.35*exp(-days/15) + 0.45*min(1, count_90/60) + 0.20*min(1, log1p(vol_90/1e5)/log1p(500))`) with `0.35`/`0.65` tier thresholds, and stored calibrated `segment_median_widths` on `MondrianCQR` for M6c confidence tiering.
 **Alternatives considered:** Quantile-binning liquidity scores on the training fold (breaks stateless per-bond feature computation).
 **Trade-offs / consequences:** Well-balanced `LIQ_LOW`/`LIQ_MED`/`LIQ_HIGH` counts (`>= n_min`) and strict widening of intervals as liquidity drops (`M-5`).
+
+## D-019: Combined box + Mahalanobis support bounds and priority abstention rules   [ACCEPTED]   2026-12-05 | M6c
+**Context:** Extrapolating quantile GBDTs to unseen regimes (e.g. 45Y tenors or off-manifold feature combinations) or thin/stale evidence yields misleadingly confident intervals.
+**Decision:** (1) `fit_support`/`check_support` combines per-feature `[min - 15% span, max + 15% span]` bounds with a regularized Mahalanobis ellipsoid (`1e-3 * I` ridge); (2) `decide_abstain` evaluates rules in strict priority (`INVALID_INPUT` -> `CALIB_SEGMENT_TOO_SMALL` -> `NO_COMPARABLES` -> `STALE_DATA` -> `OUT_OF_SUPPORT` -> `LOW_ESS` -> `INTERVAL_TOO_WIDE`) and tiers answered bonds (`HIGH`/`MEDIUM`/`LOW`) by liquidity tier and width ratio relative to segment median.
+**Alternatives considered:** Isolation forest (heavier dependency/tuning) or univariate range checks alone (misses correlated off-manifold inputs).
+**Trade-offs / consequences:** Fast, deterministic OOD detection with explicit, auditable reason codes on every abstention.

@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M6b DONE -> Ready for M6c (Abstention & tiers) |
-| **Last green commit SHA** | 43c368d |
-| **Next concrete action** | Start M6c on branch `m6c-abstain`: write M-7 abstention & tier tests first |
+| **Current module** | M6c DONE -> Ready for M6d (ACI drift) |
+| **Last green commit SHA** | pending M6c commit |
+| **Next concrete action** | Start M6d on branch `m6d-aci`: write M-9 ACI shift test first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -32,7 +32,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
-| M6c | Abstention & tiers | B | TODO | - | - | - | - |
+| M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | pending |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
@@ -384,6 +384,40 @@ Started: 2026-12-05 03:17 IST   Finished: 2026-12-05 03:28 IST
 **AI flaws logged:** `AI-002`
 **Known limitations / tech debt:** When a segment has `n < n_min` it falls back to `POOLED`; M6c decides whether thin segments or wide intervals trigger `CALIB_SEGMENT_TOO_SMALL` / `INTERVAL_TOO_WIDE` abstention.
 **Handoff to next module:** M6c (`conformal/abstain.py`) can consume `MondrianInterval` / `median_width_for_segment`, `FeatureFrame` (`ess`, `days_since_last_trade`, `X`), and `Settings`.
+
+### M6c: Abstention & tiers      Status: DONE      Branch: m6c-abstain      Final SHA: pending
+Started: 2026-12-05 03:30 IST   Finished: 2026-12-05 03:40 IST
+
+**Plan:**
+1. Write tests first for M-7 (`NO_COMPARABLES`, `LOW_ESS`, `STALE_DATA`, `OUT_OF_SUPPORT`, `INTERVAL_TOO_WIDE`, `CALIB_SEGMENT_TOO_SMALL`, `INVALID_INPUT`), adversarial cases (#1, #2, #3, #8 from `INVARIANTS.md`), and `HIGH`/`MEDIUM`/`LOW` confidence tiers.
+2. Implement `src/spreadconformal/conformal/abstain.py` (`SupportBounds`, `SupportStatus`, `fit_support`, `check_support`, `AbstainDecision`, `decide_abstain`).
+3. Export abstention types/functions in `src/spreadconformal/conformal/__init__.py`.
+4. Run gate (`>= 95%` coverage on `conformal/`), security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/conformal/abstain.py`: `SupportBounds`, `SupportStatus`, `fit_support`, `check_support` (marginal + regularized Mahalanobis OOD check), `AbstainDecision`, `decide_abstain` (7 reason codes + `HIGH`/`MEDIUM`/`LOW`/`ABSTAIN` tiers).
+- `src/spreadconformal/conformal/__init__.py`: exported abstention API.
+
+**Tested:**
+- Invariants covered: `M-7` (`TESTED` in `docs/INVARIANTS.md`, including adversarial #1, #2, #3, #8)
+- Unit / property / edge-case tests: `tests/invariants/test_abstention.py`, `tests/unit/test_support_edge_cases.py`
+- Integration with: `Settings` (`config.py`), `MondrianCQR` segment widths
+- Coverage: 95% overall (`conformal/abstain.py` 99%, `__init__.py` 100% — 97.7% line coverage across `conformal/`)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| - | none (gate passed on first run) | - | - |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; NaNs, negative inputs, infinite widths, and OOD features safely trigger `ABSTAIN` (`INVALID_INPUT` / `OUT_OF_SUPPORT` / `CALIB_SEGMENT_TOO_SMALL`) rather than propagating silent NaNs.
+
+**Decisions made:** `D-019`
+**AI flaws logged:** none
+**Known limitations / tech debt:** Max spread width cap defaults to `500.0` bps (configurable parameter on `decide_abstain`).
+**Handoff to next module:** M6d (`conformal/aci.py`) completes the conformal layer with online adaptive `alpha_t` tracking.
 
 ---
 
