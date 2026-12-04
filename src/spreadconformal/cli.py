@@ -3,10 +3,22 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from collections.abc import Sequence
+from dataclasses import asdict
+from datetime import date
+from pathlib import Path
+from typing import Any
 
-from spreadconformal.config import Settings, configure_logging, log_effective_config
+from spreadconformal.config import (
+    Settings,
+    configure_logging,
+    log_effective_config,
+    resolve_confined_path,
+)
+from spreadconformal.data.loader import build_snapshot, load_bonds, load_curve, load_trades
+from spreadconformal.engine.valuation import ValuationEngine
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -18,7 +30,71 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("smoke", help="Verify package configuration and exit.")
     subparsers.add_parser("run", help="Run the end-to-end sample pipeline.")
+
+    val_parser = subparsers.add_parser("value", help="Value bonds from CSV inputs as of a date.")
+    val_parser.add_argument("--bonds", required=True, help="Path to bonds CSV inside data_dir.")
+    val_parser.add_argument("--trades", required=True, help="Path to trades CSV inside data_dir.")
+    val_parser.add_argument("--curve", required=True, help="Path to curve CSV inside data_dir.")
+    val_parser.add_argument("--asof", required=True, help="Valuation date (YYYY-MM-DD).")
+    val_parser.add_argument("--out", required=True, help="Output JSON path inside output_dir.")
+    val_parser.add_argument("--alpha", type=float, default=None, help="Override miscoverage alpha.")
+    val_parser.add_argument("--seed", type=int, default=None, help="Override random seed.")
     return parser
+
+
+def _json_default(obj: Any) -> Any:
+    if isinstance(obj, date):
+        return obj.isoformat()
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
+def _run_value(args: argparse.Namespace, cfg: Settings) -> int:
+    overrides: dict[str, Any] = {}
+    if args.alpha is not None:
+        overrides["alpha"] = float(args.alpha)
+    if args.seed is not None:
+        overrides["seed"] = int(args.seed)
+    effective_cfg = Settings(**{**cfg.model_dump(), **overrides}) if overrides else cfg
+
+    asof = date.fromisoformat(str(args.asof))
+    data_dir = effective_cfg.data_dir.resolve()
+    out_dir = effective_cfg.output_dir.resolve()
+
+    b_res = load_bonds(
+        Path(str(args.bonds)),
+        base_dir=data_dir,
+        max_file_mb=effective_cfg.max_file_mb,
+        max_rows=effective_cfg.max_rows,
+        strict=True,
+    )
+    t_res = load_trades(
+        Path(str(args.trades)),
+        base_dir=data_dir,
+        max_file_mb=effective_cfg.max_file_mb,
+        max_rows=effective_cfg.max_rows,
+        strict=True,
+    )
+    c_res = load_curve(
+        Path(str(args.curve)),
+        base_dir=data_dir,
+        max_file_mb=effective_cfg.max_file_mb,
+        max_rows=effective_cfg.max_rows,
+        strict=True,
+    )
+    snapshot = build_snapshot(b_res, t_res, c_res)
+    engine = ValuationEngine.fit(snapshot, effective_cfg, seed=effective_cfg.seed, asof=asof)
+    valuations = engine.value(sorted(snapshot.bonds.keys()), asof)
+
+    out_path = resolve_confined_path(Path(str(args.out)), out_dir)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "asof": asof.isoformat(),
+        "alpha": effective_cfg.alpha,
+        "seed": effective_cfg.seed,
+        "valuations": [asdict(v) for v in valuations],
+    }
+    out_path.write_text(json.dumps(payload, indent=2, default=_json_default), encoding="utf-8")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -31,12 +107,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     log_effective_config(cfg, logger)
 
     if args.command in {"smoke", "run"}:
-        # M0 stub; full end-to-end valuation pipeline lands in M7/M8.
+        # Full `run` evaluation pipeline connects in M8.
         print("ok")
         return 0
 
+    if args.command == "value":
+        return _run_value(args, cfg)
+
     return 2  # pragma: no cover
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

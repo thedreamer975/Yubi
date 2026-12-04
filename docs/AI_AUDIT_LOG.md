@@ -8,7 +8,7 @@ reviewers will probe this in the defense.
 ## 1. Tools used
 | Tool / Model | Used for | Modules |
 |---|---|---|
-| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a, M6b, M6c, M6d |
+| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a, M6b, M6c, M6d, M7 |
 | (add others: Copilot, ChatGPT, etc.) | | |
 
 ## 2. Flaw log (append every real AI mistake you catch)
@@ -49,6 +49,13 @@ Why it was wrong:          `log1p(1e5) / log1p(5e7)` is already ~0.65, so raw lo
 How it was detected:       Caught by invariant `M-5` (`test_width_vs_liquidity.py`) and diagnostic inspection of `MondrianCQR.segment_counts`.
 Fix:                       Rescaled recency (`exp(-days / 15)`), 90d count (`count / 60`), and relative log-volume (`log1p(vol / 1e5) / log1p(500)`) with `0.35`/`0.65` tier cutoffs (`src/spreadconformal/features/liquidity.py`).
 Lesson / guard added:      Inspect actual Mondrian bucket counts in calibration; `M-5` stress test verifies monotonic interval widening across `LIQ_HIGH -> LIQ_MED -> LIQ_LOW`.
+
+### AI-003: Deadlocking `@app.middleware("http")` body read and FastAPI NativeTelemetry crash   Module: M7   Date: 2026-12-05
+What the AI produced:      Used `@app.middleware("http")` calling `await request.body()` before `call_next(request)` and instantiated `FastAPI(...)` with default native telemetry enabled.
+Why it was wrong:          Reading `request.body()` inside Starlette `BaseHTTPMiddleware` blocks the wrapped `receive` stream when downstream handlers read JSON; additionally `fastapi==0.165.1` `NativeTelemetry` calls `opentelemetry._logs.get_logger()` with 3 positional args incompatible with `opentelemetry-api==1.46.0`.
+How it was detected:       Caught by `S-1` (`tests/security/test_api_hardening.py`) hanging in `TestClient` and then raising `TypeError` on `/healthz`.
+Fix:                       Replaced `@app.middleware("http")` with pure ASGI `_SecurityGuardMiddleware` wrapping `receive` without buffering, and passed `telemetry={"tracing": False, "logs": False, "metrics": False}` in `src/spreadconformal/api/app.py`.
+Lesson / guard added:      Use pure ASGI middleware for streaming body-size caps and test endpoints via `TestClient` in `test_api_hardening.py`.
 
 ## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
 - Tools: …

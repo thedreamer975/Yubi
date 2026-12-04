@@ -115,3 +115,9 @@ Trade-offs / consequences: ...
 **Decision:** Default `ACI` bounds to `[0.0, 0.99]` so `alpha_t <= 0` triggers infinite interval/abstention (`err_t = 0`), restoring `alpha_{t+1}` upward cleanly and preserving Gibbs & Candès's exact `O(1/(gamma*T))` miscoverage bound (`M-9`).
 **Alternatives considered:** Clipping `alpha_t` to `[0.01, 0.50]` (can violate finite-sample shift bound on large jumps).
 **Trade-offs / consequences:** Guaranteed long-run miscoverage control under arbitrary shifts while allowing `gamma` tuning via `Settings.aci_gamma`.
+
+## D-021: Pure ASGI security middleware and chronological engine fit split   [ACCEPTED]   2026-12-05 | M7
+**Context:** Starlette `BaseHTTPMiddleware` deadlocks on body inspection, and `ValuationEngine.fit` must never leak future or training rows into calibration.
+**Decision:** (1) Enforce body-size limits, token-bucket rate limiting, and `X-Request-ID` in pure ASGI `_SecurityGuardMiddleware` with `telemetry` disabled cleanly (`AI-003`); (2) `ValuationEngine.fit` groups observed trades strictly `< asof` by `trade_date`, builds features for each date `td` using only `< td` data, and splits whole date blocks chronologically into train (65%) and held-out calibration (35%); (3) CLI `value` re-instantiates `Settings(...)` after `--alpha`/`--seed` overrides so range validation always runs.
+**Alternatives considered:** `BaseHTTPMiddleware` or row-level random train/cal split.
+**Trade-offs / consequences:** Prevents Starlette deadlocks, guarantees zero calibration leakage, and preserves strict Pydantic startup validation on CLI overrides.

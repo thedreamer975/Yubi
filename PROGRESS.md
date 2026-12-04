@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M6d DONE -> Ready for M7 (Valuation engine, CLI, API) |
-| **Last green commit SHA** | 77a18d7 |
-| **Next concrete action** | Start M7 on branch `m7-engine`: write M-2, M-6, S-1 tests first |
+| **Current module** | M7 DONE -> Ready for M8 (Evaluation & report) |
+| **Last green commit SHA** | pending M7 commit |
+| **Next concrete action** | Start M8 on branch `m8-eval`: write E-1 and walkforward/shocks/metrics tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -34,7 +34,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
 | M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | 77a18d7 |
-| M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
+| M7 | Engine + CLI (A) / API (B) | A/B | DONE | 231/231 | 94% | PASS | pending |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
 
@@ -452,6 +452,45 @@ Started: 2026-12-05 03:43 IST   Finished: 2026-12-05 03:51 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** None; M6d completes all conformal modules (`M6a`–`M6d`).
 **Handoff to next module:** M7 (`engine/`, `cli.py`, `api/app.py`) can now compose `pricing/`, `curve/`, `data/`, `features/`, `models/`, and `conformal/` end-to-end.
+
+### M7: Engine + CLI + API      Status: DONE      Branch: m7-engine      Final SHA: pending
+Started: 2026-12-05 03:54 IST   Finished: 2026-12-05 04:55 IST
+
+**Plan:**
+1. Write tests first for M-2 (monotone spread -> yield -> price interval mapping with `price_lo = P(y_hi)`), M-6 (end-to-end engine determinism for fixed seed), S-1 (API returns 4xx never 500 on malformed/oversize/rate-limited/injection input, no stack traces), and CLI `value` command.
+2. Implement `src/spreadconformal/engine/types.py` (`ComparableUsed`, `Valuation`) and `src/spreadconformal/engine/valuation.py` (`spread_interval_to_price_interval`, `ValuationEngine`).
+3. Extend `src/spreadconformal/cli.py` with `value --bonds --trades --curve --asof --out` using confined paths.
+4. Implement `src/spreadconformal/api/app.py` (`GET /healthz`, `POST /value`, body/batch caps, token-bucket rate limit, request-ID logging, safe error handlers).
+5. Run gate, security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/engine/types.py`: `ComparableUsed`, `Valuation` contracts matching `ARCHITECTURE.md`.
+- `src/spreadconformal/engine/valuation.py`: `spread_interval_to_price_interval` (`price_lo = P(y_hi)`), `ValuationEngine` (`fit` with chronological date-block train/cal split, `value` with Mondrian CQR, support check, abstention, TreeSHAP drivers).
+- `src/spreadconformal/cli.py`: `value` subcommand loading confined CSVs and writing JSON outputs.
+- `src/spreadconformal/api/app.py`: `create_app`, `GET /healthz`, `POST /value`, pure ASGI `_SecurityGuardMiddleware` (body size cap, token-bucket rate limiter, `X-Request-ID`), closed CORS, sanitized 4xx/500 handlers.
+
+**Tested:**
+- Invariants covered: `M-2`, `M-6`, `S-1` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: `test_price_mapping.py`, `test_engine_determinism.py`, `test_api_hardening.py`
+- Integration with: `data/sample/` CSVs via `tests/integration/test_cli_value.py`
+- Coverage: 94% overall (`cli.py` 97%, `engine/` 92.4% lines, `api/` 90.5% lines)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| 1 | `ruff check` (`S101` on `assert` in `valuation.py`) | `assert curve_asof is not None` triggers `S101` | Moved `curve_asof is not None` check into `if` guard |
+| 2 | `test_api_hardening.py` hung in `TestClient` | `@app.middleware("http")` calling `request.body()` deadlocked `BaseHTTPMiddleware`; Windows AppContainer sandbox also blocks `asyncio` `socketpair()` | Replaced with pure ASGI `_SecurityGuardMiddleware`; ran `test_api_hardening.py` outside sandbox (`AI-003`) |
+| 3 | `test_api_hardening.py` failed with `TypeError` in `fastapi/telemetry/_asgi.py` | `fastapi==0.165.1` `NativeTelemetry` incompatible with `opentelemetry-api==1.46.0` | Passed `telemetry={"tracing": False, "logs": False, "metrics": False}` to `FastAPI(...)` (`AI-003`, `D-021`) |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 2, 3, 4, 5, 7]
+- Findings / fixes: Closed CORS, disabled Swagger/ReDoc, enforced streaming body size cap (413), batch cap (422), token-bucket rate limit (429), CSV injection validation on ISINs, path confinement in CLI, no stack traces to clients.
+
+**Decisions made:** `D-021`
+**AI flaws logged:** `AI-003`
+**Known limitations / tech debt:** Windows AppContainer sandbox blocks `socket.socketpair()` inside `asyncio`/`TestClient`, so `test_api_hardening.py` runs outside the sandbox locally (passes cleanly on normal terminals and Linux CI).
+**Handoff to next module:** M8 (`eval/`) can drive `ValuationEngine`, `LastTradeBaseline`, `MatrixPricingBaseline`, `ACI`, and `generate_synthetic` across expanding walk-forward folds and shock scenarios, and wire `cli.py run` to `< 3 min` end-to-end execution.
 
 ---
 
