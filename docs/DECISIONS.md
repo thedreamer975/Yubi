@@ -91,3 +91,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) Enforce `q_lo <= q_med <= q_hi` via row-wise sorting rearrangement; (2) pin `num_threads=1`, `deterministic=True`, `force_row_wise=True`, and all LightGBM seeds for bitwise reproducibility (`B-2`), persisting boosters solely as LightGBM text files (`B-3`); (3) use median spread per `(rating_bucket, tenor_bucket)` in `MatrixPricingBaseline` for outlier robustness.
 **Alternatives considered:** Multi-output neural quantile network or sklearn `joblib` persistence (rejected for complexity and pickle security risks).
 **Trade-offs / consequences:** Single-threaded training is slightly slower on large datasets (~100ms for sample sizes) in exchange for exact bitwise reproducibility and safe text-only persistence.
+
+## D-017: Exact Decimal CQR quantile index and coverage-preserving order fix   [ACCEPTED]   2026-12-05 | M6a
+**Context:** Floating-point arithmetic on `(n + 1) * (1 - alpha)` can overshoot exact integers (e.g. `1 - 0.7 = 0.30000000000000004`), and negative CQR corrections `Q < 0` can push `q_lo - Q` above `q_med`.
+**Decision:** (1) Compute `k = ceil((n + 1) * (1 - alpha))` using `Decimal` and return `sorted_scores[k - 1]` (or `+inf` when `k > n`); (2) in `apply_cqr`, when `q_med` is supplied, widen bounds via `min(q_lo - Q, q_med)` and `max(q_hi + Q, q_med)` so `M-1` (`lo <= point <= hi`) holds without ever reducing coverage.
+**Alternatives considered:** `np.quantile` with float64 `1 - alpha` (subject to IEEE-754 rounding jumps at exact boundaries).
+**Trade-offs / consequences:** Exact finite-sample CQR level and strict interval ordering at zero runtime cost.

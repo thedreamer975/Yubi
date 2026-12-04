@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M5 DONE -> Ready for M6a (CQR) |
-| **Last green commit SHA** | 3984931 |
-| **Next concrete action** | Start M6a on branch `m6a-cqr`: write M-1, M-3, M-8 tests first |
+| **Current module** | M6a DONE -> Ready for M6b (Mondrian calibration) |
+| **Last green commit SHA** | pending M6a commit |
+| **Next concrete action** | Start M6b on branch `m6b-mondrian`: write M-4 and M-5 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -30,7 +30,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
-| M6a | CQR | A | TODO | - | - | - | - |
+| M6a | CQR | A | DONE | 217/217 | 95% | PASS | pending |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
@@ -315,6 +315,40 @@ Started: 2026-12-05 02:51 IST   Finished: 2026-12-05 03:02 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** LightGBM quantile hyperparameters are fixed defaults (time-ordered CV tuning can be wired if needed later without touching test folds).
 **Handoff to next module:** M6a (`conformal/cqr.py`) can consume `QuantilePreds` (`q_lo`, `q_med`, `q_hi`) from `SpreadQuantileModel`.
+
+### M6a: CQR      Status: DONE      Branch: m6a-cqr      Final SHA: pending
+Started: 2026-12-05 03:06 IST   Finished: 2026-12-05 03:15 IST
+
+**Plan:**
+1. Write tests first for M-1 (`lo <= point <= hi` including negative `Q` edge case), M-3 (held-out time-ordered synthetic marginal coverage within +-3 pp of 90%), M-8 (1000-repeat exchangeable CQR simulation mean coverage >= 1 - alpha), and small-`n` `+inf` correction guard.
+2. Implement `src/spreadconformal/conformal/cqr.py` (`cqr_correction` using exact Decimal `ceil((n+1)*(1-alpha))` order statistic, `apply_cqr` preserving interval order and handling `+inf`).
+3. Export `cqr_correction` and `apply_cqr` in `src/spreadconformal/conformal/__init__.py`.
+4. Run gate (`>= 95%` coverage on `conformal/`), security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/conformal/cqr.py`: `cqr_correction` (exact `Decimal` finite-sample quantile index, returning `+inf` when `n` is too small for `alpha`) and `apply_cqr` (handles `+inf` and enforces `lo <= q_med <= hi`).
+- `src/spreadconformal/conformal/__init__.py`: public exports.
+
+**Tested:**
+- Invariants covered: `M-1`, `M-3`, `M-8` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 5 new test files/functions covering 1000-repeat CQR guarantee, held-out time-ordered synthetic marginal coverage (train -> cal -> test), interval ordering across negative/positive/`+inf` Q, small-n `+inf`, and Decimal edge cases
+- Integration with: M3 + M4 + M5 in `tests/invariants/test_coverage_marginal.py`
+- Coverage: 95% overall (`conformal/cqr.py` 95%, `__init__.py` 100% — 96.6% line coverage in `conformal/`)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| - | none (gate passed on first run) | - | - |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; NaN/-inf/dimension mismatches raise `DataValidationError`, `n` too small returns `+inf` rather than fake precision, and pure numpy arithmetic has no global mutable state.
+
+**Decisions made:** `D-017`
+**AI flaws logged:** none
+**Known limitations / tech debt:** Static CQR is marginal and assumes exchangeability; segment-wise validity (M6b), abstention (M6c), and drift adaptation (M6d) follow next.
+**Handoff to next module:** M6b (`conformal/mondrian.py`) can build on `cqr_correction` and `apply_cqr`.
 
 ---
 

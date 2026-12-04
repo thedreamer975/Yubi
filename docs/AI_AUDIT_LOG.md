@@ -8,7 +8,7 @@ reviewers will probe this in the defense.
 ## 1. Tools used
 | Tool / Model | Used for | Modules |
 |---|---|---|
-| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5 |
+| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a |
 | (add others: Copilot, ChatGPT, etc.) | | |
 
 ## 2. Flaw log (append every real AI mistake you catch)
