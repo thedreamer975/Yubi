@@ -8,7 +8,7 @@ reviewers will probe this in the defense.
 ## 1. Tools used
 | Tool / Model | Used for | Modules |
 |---|---|---|
-| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a |
+| Gemini 4 Hydrogen (Antigravity) | Planning, scaffolding, implementation, tests | M0, M1, M2, M3, M4, M5, M6a, M6b |
 | (add others: Copilot, ChatGPT, etc.) | | |
 
 ## 2. Flaw log (append every real AI mistake you catch)
@@ -42,6 +42,13 @@ Why it was wrong:          `year_fraction(..., "ACT/ACT")` requires a reference 
 How it was detected:       Caught immediately by `P-2` (`test_pricing_monotone.py[ACT/ACT-0]`) and `P-1` Hypothesis property tests (`test_pricing_roundtrip.py`).
 Fix:                       Anchored a notional annual ICMA period `(add_months(maturity, -12), maturity, freq=1)` for zero-coupon `ACT/ACT` bonds in `src/spreadconformal/pricing/bond.py` (documented in `D-012`).
 Lesson / guard added:      Property-based tests must always cross-product `frequency=0` with every supported day-count convention, including `ACT/ACT`.
+
+### AI-002: Liquidity score compression starving `LIQ_LOW` Mondrian segment   Module: M6b (fixing M4)   Date: 2026-12-05
+What the AI produced:      In `compute_liquidity_features` (`liquidity.py`), `vol_score = log1p(vol_90) / log1p(5e7)` and `0.50 * exp(-days_since / 30)` gave scores > 0.40 even to very sparse bonds, putting 99% of calibration rows into `LIQ_HIGH`/`LIQ_MED`.
+Why it was wrong:          `log1p(1e5) / log1p(5e7)` is already ~0.65, so raw log-ratio compressed low-volume bonds upward; `LIQ_LOW` received too few rows (`< n_min`), causing `LIQ_LOW` segments to fall back to `POOLED` and inverting `w_med < w_low`.
+How it was detected:       Caught by invariant `M-5` (`test_width_vs_liquidity.py`) and diagnostic inspection of `MondrianCQR.segment_counts`.
+Fix:                       Rescaled recency (`exp(-days / 15)`), 90d count (`count / 60`), and relative log-volume (`log1p(vol / 1e5) / log1p(500)`) with `0.35`/`0.65` tier cutoffs (`src/spreadconformal/features/liquidity.py`).
+Lesson / guard added:      Inspect actual Mondrian bucket counts in calibration; `M-5` stress test verifies monotonic interval widening across `LIQ_HIGH -> LIQ_MED -> LIQ_LOW`.
 
 ## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
 - Tools: …

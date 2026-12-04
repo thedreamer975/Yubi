@@ -97,3 +97,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) Compute `k = ceil((n + 1) * (1 - alpha))` using `Decimal` and return `sorted_scores[k - 1]` (or `+inf` when `k > n`); (2) in `apply_cqr`, when `q_med` is supplied, widen bounds via `min(q_lo - Q, q_med)` and `max(q_hi + Q, q_med)` so `M-1` (`lo <= point <= hi`) holds without ever reducing coverage.
 **Alternatives considered:** `np.quantile` with float64 `1 - alpha` (subject to IEEE-754 rounding jumps at exact boundaries).
 **Trade-offs / consequences:** Exact finite-sample CQR level and strict interval ordering at zero runtime cost.
+
+## D-018: Calibrated liquidity tier cutoffs and Mondrian segment width tracking   [ACCEPTED]   2026-12-05 | M6b
+**Context:** Initial liquidity scoring (`log1p(vol)/log1p(5e7)`, 30d recency) compressed sparse bonds into `LIQ_MED`/`LIQ_HIGH`, leaving `LIQ_LOW` below `n_min` (logged as `AI-002`).
+**Decision:** Rescaled `liquidity_score` (`0.35*exp(-days/15) + 0.45*min(1, count_90/60) + 0.20*min(1, log1p(vol_90/1e5)/log1p(500))`) with `0.35`/`0.65` tier thresholds, and stored calibrated `segment_median_widths` on `MondrianCQR` for M6c confidence tiering.
+**Alternatives considered:** Quantile-binning liquidity scores on the training fold (breaks stateless per-bond feature computation).
+**Trade-offs / consequences:** Well-balanced `LIQ_LOW`/`LIQ_MED`/`LIQ_HIGH` counts (`>= n_min`) and strict widening of intervals as liquidity drops (`M-5`).

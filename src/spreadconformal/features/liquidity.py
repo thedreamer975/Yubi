@@ -28,9 +28,9 @@ class LiquidityFeatures:
 
 def classify_liquidity_tier(score: float) -> LiquidityTier:
     """Map liquidity score in [0, 1] to discrete Mondrian liquidity tier."""
-    if score < 0.33:
+    if score < 0.35:
         return "LIQ_LOW"
-    if score < 0.67:
+    if score < 0.65:
         return "LIQ_MED"
     return "LIQ_HIGH"
 
@@ -71,10 +71,10 @@ def compute_liquidity_features(
                 count_30 += 1
                 vol_30 += float(tr.volume)
 
-    recency = math.exp(-days_since / 30.0)
-    freq_score = min(1.0, float(count_90) / 30.0)
-    vol_score = min(1.0, math.log1p(vol_90) / math.log1p(5e7))
-    score = min(1.0, max(0.0, 0.50 * recency + 0.35 * freq_score + 0.15 * vol_score))
+    recency = math.exp(-days_since / 15.0)
+    freq_score = min(1.0, float(count_90) / 60.0)
+    vol_score = min(1.0, math.log1p(vol_90 / 1e5) / math.log1p(500.0))
+    score = min(1.0, max(0.0, 0.35 * recency + 0.45 * freq_score + 0.20 * vol_score))
 
     return LiquidityFeatures(
         days_since_last_trade=days_since,

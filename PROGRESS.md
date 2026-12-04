@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M6a DONE -> Ready for M6b (Mondrian calibration) |
-| **Last green commit SHA** | 717dae4 |
-| **Next concrete action** | Start M6b on branch `m6b-mondrian`: write M-4 and M-5 tests first |
+| **Current module** | M6b DONE -> Ready for M6c (Abstention & tiers) |
+| **Last green commit SHA** | pending M6b commit |
+| **Next concrete action** | Start M6c on branch `m6c-abstain`: write M-7 abstention & tier tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -31,7 +31,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
-| M6b | Mondrian calibration | B | TODO | - | - | - | - |
+| M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | pending |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
@@ -349,6 +349,41 @@ Started: 2026-12-05 03:06 IST   Finished: 2026-12-05 03:15 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** Static CQR is marginal and assumes exchangeability; segment-wise validity (M6b), abstention (M6c), and drift adaptation (M6d) follow next.
 **Handoff to next module:** M6b (`conformal/mondrian.py`) can build on `cqr_correction` and `apply_cqr`.
+
+### M6b: Mondrian calibration      Status: DONE      Branch: m6b-mondrian      Final SHA: pending
+Started: 2026-12-05 03:17 IST   Finished: 2026-12-05 03:28 IST
+
+**Plan:**
+1. Write tests first for M-4 (segment-wise coverage for every segment with `n >= n_min`), M-5 (intervals widen strictly as liquidity falls on a ceteris-paribus stress grid), and pooled fallback (`n < n_min` -> `"POOLED"`).
+2. Implement `src/spreadconformal/conformal/mondrian.py` (`MondrianInterval`, `MondrianCQR.fit`, `.interval`, `.interval_batch`, `make_segment_key`, segment median widths).
+3. Export Mondrian types in `src/spreadconformal/conformal/__init__.py`.
+4. Run gate (`>= 95%` coverage on `conformal/`), security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/conformal/mondrian.py`: `make_segment_key`, `MondrianInterval`, `MondrianCQR` (`fit` with pooled fallback below `n_min`, `interval`, `interval_batch`, `median_width_for_segment`).
+- `src/spreadconformal/features/liquidity.py`: rescaled `liquidity_score` and `0.35`/`0.65` tier boundaries after `M-5` diagnosis (`AI-002`).
+
+**Tested:**
+- Invariants covered: `M-4`, `M-5` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 4 new tests (`test_coverage_segment.py`, `test_width_vs_liquidity.py`, `test_mondrian_fallback.py`)
+- Integration with: M3 + M4 + M5 + M6a in `test_width_vs_liquidity.py`
+- Coverage: 95% overall (`conformal/mondrian.py` 94%, `cqr.py` 95%, `__init__.py` 100% — 96.7% line coverage across `conformal/`)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| 1 | `ruff check` (1 E501 line in `mondrian.py`) | Docstring line 101 chars | Shortened docstring <= 100 chars |
+| 2 | `M-5` (`test_width_vs_liquidity.py`) + `test_mondrian_fallback.py` | Initial `liquidity_score` starved `LIQ_LOW` (`n < n_min` fallback inflated widths, `AI-002`); typo `math.isneginf` | Rescaled `liquidity_score` (`D-018`), used `n_bonds=50, n_days=120` in `M-5` so all 9 segments exceed `n_min=30`, fixed `np.isneginf` |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; small segments cleanly fall back to `POOLED` and record provenance rather than claiming fake conditional precision.
+
+**Decisions made:** `D-018`
+**AI flaws logged:** `AI-002`
+**Known limitations / tech debt:** When a segment has `n < n_min` it falls back to `POOLED`; M6c decides whether thin segments or wide intervals trigger `CALIB_SEGMENT_TOO_SMALL` / `INTERVAL_TOO_WIDE` abstention.
+**Handoff to next module:** M6c (`conformal/abstain.py`) can consume `MondrianInterval` / `median_width_for_segment`, `FeatureFrame` (`ess`, `days_since_last_trade`, `X`), and `Settings`.
 
 ---
 

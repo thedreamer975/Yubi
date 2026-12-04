@@ -50,8 +50,8 @@ The agent updates the Status column when a module finishes.
 | M-1 | `lo ≤ point ≤ hi` always (price and yield) | `tests/invariants/test_interval_order.py` | TESTED |
 | M-2 | Spread-interval → price-interval mapping is monotone; `price_lo = P(y_hi)` | `tests/invariants/test_price_mapping.py` | TODO |
 | M-3 | **Marginal coverage**: on held-out, time-ordered test data, empirical coverage within ±3 pp of the nominal 90% | `tests/invariants/test_coverage_marginal.py` | TESTED |
-| M-4 | **Segment coverage**: for every segment with n ≥ n_min, coverage within tolerance of nominal | `tests/invariants/test_coverage_segment.py` | TODO |
-| M-5 | **Intervals widen as liquidity falls**, checked on a stress set where only liquidity changes | `tests/invariants/test_width_vs_liquidity.py` | TODO |
+| M-4 | **Segment coverage**: for every segment with n ≥ n_min, coverage within tolerance of nominal | `tests/invariants/test_coverage_segment.py` | TESTED |
+| M-5 | **Intervals widen as liquidity falls**, checked on a stress set where only liquidity changes | `tests/invariants/test_width_vs_liquidity.py` | TESTED |
 | M-6 | Deterministic end-to-end output for a fixed seed | `tests/invariants/test_engine_determinism.py` | TODO |
 | M-7 | Abstains (with a reason code) on empty / stale / out-of-support / garbage input; **never NaN, never crashes** | `tests/invariants/test_abstention.py` | TODO |
 | M-8 | CQR finite-sample guarantee holds in an exchangeable simulation: mean coverage ≥ 1−α over 1000 repeats | `tests/invariants/test_cqr_guarantee.py` | TESTED |
