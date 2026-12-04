@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M6c DONE -> Ready for M6d (ACI drift) |
-| **Last green commit SHA** | pending M6c commit |
+| **Last green commit SHA** | d2af9de |
 | **Next concrete action** | Start M6d on branch `m6d-aci`: write M-9 ACI shift test first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -32,7 +32,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
-| M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | pending |
+| M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
@@ -385,7 +385,7 @@ Started: 2026-12-05 03:17 IST   Finished: 2026-12-05 03:28 IST
 **Known limitations / tech debt:** When a segment has `n < n_min` it falls back to `POOLED`; M6c decides whether thin segments or wide intervals trigger `CALIB_SEGMENT_TOO_SMALL` / `INTERVAL_TOO_WIDE` abstention.
 **Handoff to next module:** M6c (`conformal/abstain.py`) can consume `MondrianInterval` / `median_width_for_segment`, `FeatureFrame` (`ess`, `days_since_last_trade`, `X`), and `Settings`.
 
-### M6c: Abstention & tiers      Status: DONE      Branch: m6c-abstain      Final SHA: pending
+### M6c: Abstention & tiers      Status: DONE      Branch: m6c-abstain      Final SHA: d2af9de
 Started: 2026-12-05 03:30 IST   Finished: 2026-12-05 03:40 IST
 
 **Plan:**
