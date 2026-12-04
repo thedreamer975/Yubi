@@ -85,3 +85,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) `features.build` and `features.comparables` strictly filter both trades and curves to `date < asof` (even when pre-fitted `curves_by_date` is supplied); (2) peer comparables take each eligible peer's latest trade `< asof` weighted by `exp(-age * ln(2)/halflife) * similarity`, summarizing evidence with Kish `ESS = (sum w)^2 / sum(w^2)`; (3) ratings map into 3 Mondrian buckets (`AAA_AA`, `A`, `BBB_HY`) crossed with 3 liquidity tiers (`LIQ_LOW`, `LIQ_MED`, `LIQ_HIGH`).
 **Alternatives considered:** Using `asof`'s curve inside `features.build` (would fail F-1 when curve at `asof` is perturbed) or weighting all historical trades per peer (allows one liquid peer to dominate ESS).
 **Trade-offs / consequences:** Guarantees F-1 and F-2 strictly while keeping feature builds fast via pre-indexed latest trades.
+
+## D-016: LightGBM quantile rearrangement, single-thread determinism, and median matrix baseline   [ACCEPTED]   2026-12-05 | M5
+**Context:** Independently trained quantile boosters can occasionally cross on sparse rows, multi-threaded LightGBM introduces non-determinism, and heavy-tailed Student-t spreads distort sample means.
+**Decision:** (1) Enforce `q_lo <= q_med <= q_hi` via row-wise sorting rearrangement; (2) pin `num_threads=1`, `deterministic=True`, `force_row_wise=True`, and all LightGBM seeds for bitwise reproducibility (`B-2`), persisting boosters solely as LightGBM text files (`B-3`); (3) use median spread per `(rating_bucket, tenor_bucket)` in `MatrixPricingBaseline` for outlier robustness.
+**Alternatives considered:** Multi-output neural quantile network or sklearn `joblib` persistence (rejected for complexity and pickle security risks).
+**Trade-offs / consequences:** Single-threaded training is slightly slower on large datasets (~100ms for sample sizes) in exchange for exact bitwise reproducibility and safe text-only persistence.

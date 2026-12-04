@@ -40,9 +40,9 @@ The agent updates the Status column when a module finishes.
 ## Model (M5)
 | ID | Invariant | Test file | Status |
 |---|---|---|---|
-| B-1 | After fix-up, `q_lo ≤ q_med ≤ q_hi` for every row | `tests/invariants/test_quantile_order.py` | TODO |
-| B-2 | Same seed and data → identical predictions (bitwise) | `tests/invariants/test_model_determinism.py` | TODO |
-| B-3 | Models are saved and loaded via text format; loading rejects pickle files | `tests/security/test_no_pickle.py` | TODO |
+| B-1 | After fix-up, `q_lo ≤ q_med ≤ q_hi` for every row | `tests/invariants/test_quantile_order.py` | TESTED |
+| B-2 | Same seed and data → identical predictions (bitwise) | `tests/invariants/test_model_determinism.py` | TESTED |
+| B-3 | Models are saved and loaded via text format; loading rejects pickle files | `tests/security/test_no_pickle.py` | TESTED |
 
 ## Conformal and engine (M6, M7)
 | ID | Invariant | Test file | Status |

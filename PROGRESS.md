@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M4 DONE -> Ready for M5 (Base quantile model) |
-| **Last green commit SHA** | 4f56f6c |
-| **Next concrete action** | Start M5 on branch `m5-models`: write B-1..B-3 tests first |
+| **Current module** | M5 DONE -> Ready for M6a (CQR) |
+| **Last green commit SHA** | pending M5 commit |
+| **Next concrete action** | Start M6a on branch `m6a-cqr`: write M-1, M-3, M-8 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -29,7 +29,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M2 | Yield curve (NSS) | A | DONE | 183/183 | 97% | PASS | 048aac3 |
 | M3 | Data layer & synthetic generator | A | DONE | 199/199 | 96% | PASS | eb86aa5 |
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
-| M5 | Base quantile model | A | TODO | - | - | - | - |
+| M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | pending |
 | M6a | CQR | A | TODO | - | - | - | - |
 | M6b | Mondrian calibration | B | TODO | - | - | - | - |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
@@ -279,6 +279,42 @@ Started: 2026-12-05 02:36 IST   Finished: 2026-12-05 02:48 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** `pyproject.toml` emits a benign `mypy` note for `lightgbm.*` until M5 imports LightGBM.
 **Handoff to next module:** M5 (`models/`) can consume `FeatureFrame.X` (22 finite float64 columns) and `MarketSnapshot`/`Curve` to train LightGBM quantile spread regressors and last-trade / matrix-pricing baselines.
+
+### M5: Base quantile model      Status: DONE      Branch: m5-models      Final SHA: pending
+Started: 2026-12-05 02:51 IST   Finished: 2026-12-05 03:02 IST
+
+**Plan:**
+1. Write tests first for B-1 (`q_lo <= q_med <= q_hi` after rearrangement), B-2 (bitwise determinism for fixed seed), B-3 (LightGBM text save/load round-trip and explicit rejection of pickle files), plus unit tests for `LastTradeBaseline` and `MatrixPricingBaseline`.
+2. Implement `src/spreadconformal/models/quantile_gbm.py` (`QuantilePreds`, `SpreadQuantileModel` with deterministic LightGBM quantile boosters, monotone rearrangement, SHAP-style `pred_contrib` drivers, and text-only persistence).
+3. Implement `src/spreadconformal/models/baselines.py` (`LastTradeBaseline`, `MatrixPricingBaseline` with tenor×rating bucket matrix).
+4. Export models in `src/spreadconformal/models/__init__.py` and add an M3-M4-M5 integration test on synthetic data.
+5. Run gate, security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/models/quantile_gbm.py`: `QuantilePreds`, `SpreadQuantileModel` (`fit`, `predict` with row-wise rearrangement, `top_drivers` via LightGBM TreeSHAP `pred_contrib`, `save`/`load` strictly using LightGBM text format + JSON metadata and rejecting `.pkl` / `\x80` headers).
+- `src/spreadconformal/models/baselines.py`: `LastTradeBaseline` (strict `< asof` spread carry) and `MatrixPricingBaseline` (median spread per rating bucket × tenor bucket).
+- `src/spreadconformal/models/__init__.py`: public exports.
+
+**Tested:**
+- Invariants covered: `B-1`, `B-2`, `B-3` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: 6 new tests (`test_quantile_order.py`, `test_model_determinism.py`, `test_no_pickle.py`, `test_baselines.py`, `test_quantile_gbm_errors.py`)
+- Integration with: M3 + M4 via `tests/integration/test_features_model_integration.py`
+- Coverage: 95% overall (`models/quantile_gbm.py` 96%, `baselines.py` 94%, `__init__.py` 100%)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| 1 | `ruff check` (6 N806 errors in M5 tests) | Uppercase matrix variable names `X`, `X_train`, `X_test`, `X_eval` in test functions | Renamed test local variables to lowercase `x_*` |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; model persistence strictly uses UTF-8 LightGBM text format (`tree` header check) and blocks `.pkl`/`.joblib` suffixes and binary pickle `\x80` magic bytes (`test_no_pickle.py`).
+
+**Decisions made:** `D-016`
+**AI flaws logged:** none
+**Known limitations / tech debt:** LightGBM quantile hyperparameters are fixed defaults (time-ordered CV tuning can be wired if needed later without touching test folds).
+**Handoff to next module:** M6a (`conformal/cqr.py`) can consume `QuantilePreds` (`q_lo`, `q_med`, `q_hi`) from `SpreadQuantileModel`.
 
 ---
 
