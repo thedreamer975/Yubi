@@ -109,3 +109,9 @@ Trade-offs / consequences: ...
 **Decision:** (1) `fit_support`/`check_support` combines per-feature `[min - 15% span, max + 15% span]` bounds with a regularized Mahalanobis ellipsoid (`1e-3 * I` ridge); (2) `decide_abstain` evaluates rules in strict priority (`INVALID_INPUT` -> `CALIB_SEGMENT_TOO_SMALL` -> `NO_COMPARABLES` -> `STALE_DATA` -> `OUT_OF_SUPPORT` -> `LOW_ESS` -> `INTERVAL_TOO_WIDE`) and tiers answered bonds (`HIGH`/`MEDIUM`/`LOW`) by liquidity tier and width ratio relative to segment median.
 **Alternatives considered:** Isolation forest (heavier dependency/tuning) or univariate range checks alone (misses correlated off-manifold inputs).
 **Trade-offs / consequences:** Fast, deterministic OOD detection with explicit, auditable reason codes on every abstention.
+
+## D-020: ACI `[0.0, 0.99]` clipping bounds for exact O(1/(gamma*T)) shift guarantee   [ACCEPTED]   2026-12-05 | M6d
+**Context:** Clipping `alpha_t` at a positive floor like `0.01` can prevent ACI from widening enough under extreme regime jumps where even the 99th calibration residual under-covers.
+**Decision:** Default `ACI` bounds to `[0.0, 0.99]` so `alpha_t <= 0` triggers infinite interval/abstention (`err_t = 0`), restoring `alpha_{t+1}` upward cleanly and preserving Gibbs & Candès's exact `O(1/(gamma*T))` miscoverage bound (`M-9`).
+**Alternatives considered:** Clipping `alpha_t` to `[0.01, 0.50]` (can violate finite-sample shift bound on large jumps).
+**Trade-offs / consequences:** Guaranteed long-run miscoverage control under arbitrary shifts while allowing `gamma` tuning via `Settings.aci_gamma`.

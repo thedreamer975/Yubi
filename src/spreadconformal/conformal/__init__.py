@@ -11,10 +11,12 @@ from spreadconformal.conformal.abstain import (
     decide_abstain,
     fit_support,
 )
+from spreadconformal.conformal.aci import ACI
 from spreadconformal.conformal.cqr import apply_cqr, cqr_correction
 from spreadconformal.conformal.mondrian import MondrianCQR, MondrianInterval, make_segment_key
 
 __all__ = [
+    "ACI",
     "AbstainDecision",
     "ConfidenceTier",
     "MondrianCQR",

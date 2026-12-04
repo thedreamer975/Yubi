@@ -55,7 +55,7 @@ The agent updates the Status column when a module finishes.
 | M-6 | Deterministic end-to-end output for a fixed seed | `tests/invariants/test_engine_determinism.py` | TODO |
 | M-7 | Abstains (with a reason code) on empty / stale / out-of-support / garbage input; **never NaN, never crashes** | `tests/invariants/test_abstention.py` | TESTED |
 | M-8 | CQR finite-sample guarantee holds in an exchangeable simulation: mean coverage ≥ 1−α over 1000 repeats | `tests/invariants/test_cqr_guarantee.py` | TESTED |
-| M-9 | ACI: long-run miscoverage within O(1/(γT)) of α under an injected shift | `tests/invariants/test_aci_shift.py` | TODO |
+| M-9 | ACI: long-run miscoverage within O(1/(γT)) of α under an injected shift | `tests/invariants/test_aci_shift.py` | TESTED |
 
 ## Security and operations (cross-cutting)
 | ID | Invariant | Test file | Status |

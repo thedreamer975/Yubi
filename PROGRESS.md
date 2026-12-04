@@ -10,9 +10,9 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M6c DONE -> Ready for M6d (ACI drift) |
-| **Last green commit SHA** | d2af9de |
-| **Next concrete action** | Start M6d on branch `m6d-aci`: write M-9 ACI shift test first |
+| **Current module** | M6d DONE -> Ready for M7 (Valuation engine, CLI, API) |
+| **Last green commit SHA** | pending M6d commit |
+| **Next concrete action** | Start M7 on branch `m7-engine`: write M-2, M-6, S-1 tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
 | **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
@@ -33,7 +33,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
 | M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
 | M6c | Abstention & tiers | B | DONE | 224/224 | 95% | PASS | d2af9de |
-| M6d | ACI (drift) | C | TODO | - | - | - | - |
+| M6d | ACI (drift) | C | DONE | 226/226 | 95% | PASS | pending |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
 | M8 | Evaluation & report | A/B/C | TODO | - | - | - | - |
 | M9 | Hardening & submission | A | TODO | - | - | - | - |
@@ -418,6 +418,40 @@ Started: 2026-12-05 03:30 IST   Finished: 2026-12-05 03:40 IST
 **AI flaws logged:** none
 **Known limitations / tech debt:** Max spread width cap defaults to `500.0` bps (configurable parameter on `decide_abstain`).
 **Handoff to next module:** M6d (`conformal/aci.py`) completes the conformal layer with online adaptive `alpha_t` tracking.
+
+### M6d: ACI (drift)      Status: DONE      Branch: m6d-aci      Final SHA: pending
+Started: 2026-12-05 03:43 IST   Finished: 2026-12-05 03:51 IST
+
+**Plan:**
+1. Write tests first for M-9 (long-run miscoverage within `O(1/(gamma*T))` of `alpha` under an injected distribution shift, plus static CQR degradation vs ACI recovery) and ACI edge cases/validation.
+2. Implement `src/spreadconformal/conformal/aci.py` (`ACI` class with `alpha_t`, `update(covered)`, `reset`, and finite/range checks).
+3. Export `ACI` in `src/spreadconformal/conformal/__init__.py`.
+4. Run gate (`>= 95%` coverage on `conformal/`), security review, update `INVARIANTS.md`/`DECISIONS.md`/`PROGRESS.md`, commit, merge to `main`, and push.
+
+**Built:**
+- `src/spreadconformal/conformal/aci.py`: `ACI` online miscoverage controller (`alpha_{t+1} = clip(alpha_t + gamma*(alpha - err_t), 0.0, 0.99)`).
+- `src/spreadconformal/conformal/__init__.py`: exported `ACI`.
+
+**Tested:**
+- Invariants covered: `M-9` (`TESTED` in `docs/INVARIANTS.md`)
+- Unit / property / edge-case tests: `tests/invariants/test_aci_shift.py` (800-step 3x volatility + 25 bps jump regime shift, bound verification, clipping, `reset()`, validation errors)
+- Integration with: `cqr_correction` & `apply_cqr`
+- Coverage: 95% overall (`conformal/aci.py` 97%, `conformal/` line coverage 97.6%)
+
+**Iterations (every failed gate run):**
+| # | What failed | Diagnosis | Fix |
+|---|---|---|---|
+| - | none (gate passed on first run) | - | - |
+
+**Security review:**
+- Automated: bandit PASS | pip-audit PASS (0 known vulnerabilities) | secrets PASS (0 findings)
+- Manual sections applied: [1, 3, 5]
+- Findings / fixes: None; hyperparameter validation raises `DataValidationError` on invalid `alpha`, `gamma`, or bounds.
+
+**Decisions made:** `D-020`
+**AI flaws logged:** none
+**Known limitations / tech debt:** None; M6d completes all conformal modules (`M6a`–`M6d`).
+**Handoff to next module:** M7 (`engine/`, `cli.py`, `api/app.py`) can now compose `pricing/`, `curve/`, `data/`, `features/`, `models/`, and `conformal/` end-to-end.
 
 ---
 
