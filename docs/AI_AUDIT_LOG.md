@@ -1,0 +1,41 @@
+# AI_AUDIT_LOG.md: AI Assistance Audit Log
+
+**Mandatory in SUBMISSION.md §8.** The guidelines require (a) every AI tool used and
+(b) at least one real instance where AI produced flawed logic, a wrong assumption, or a subtle bug,
+with your **technical diagnosis and fix**. Log these *as they happen*; reconstructing them later is how fake-sounding stories get written, and
+reviewers will probe this in the defense.
+
+## 1. Tools used
+| Tool / Model | Used for | Modules |
+|---|---|---|
+| (e.g. Claude, via claude.ai / Claude Code) | Planning, scaffolding, code generation, test writing | all |
+| (add others: Copilot, ChatGPT, etc.) | | |
+
+## 2. Flaw log (append every real AI mistake you catch)
+Template:
+```
+### AI-XXX: short title                          Module: Mx   Date:
+What the AI produced:      <the flawed code / assumption, in 1-3 lines>
+Why it was wrong:          <the underlying math/logic/engineering reason>
+How it was detected:       <which test / invariant / manual check caught it>
+Fix:                       <what changed; commit SHA>
+Lesson / guard added:      <the regression test or rule that prevents recurrence>
+```
+
+### Likely places AI goes wrong in this project (watch for them; log real ones only)
+- **Day-count edge cases**: 30/360 month-end and Feb-29 rules, ACT/ACT ICMA reference periods.
+- **Accrued interest** computed from the wrong previous coupon date at stub periods.
+- **Price/yield direction in intervals**: forgetting that the upper spread bound gives the *lower* price.
+- **CQR quantile level**: using `1−α` instead of `⌈(n+1)(1−α)⌉/n` (loses the finite-sample guarantee).
+- **Data leakage**: a rolling/comparables feature that includes the target day's own trade or future data.
+- **Calibrating on training rows** (overconfident intervals; coverage test on the same data passes spuriously).
+- **Random k-fold** slipping into a time-series setting.
+- **Pickle** for model persistence; **non-deterministic LightGBM** (threads, missing seed).
+- **Swallowed solver failures** returning a default yield instead of raising.
+
+### Logged flaws
+<!-- Agent: append entries here. At least ONE real entry must exist before submission. -->
+
+## 3. Submission summary (fill at M9; keep within the 800-word SUBMISSION limit)
+- Tools: …
+- Flaw highlighted in SUBMISSION.md: AI-XXX, with one-paragraph diagnosis and fix.
