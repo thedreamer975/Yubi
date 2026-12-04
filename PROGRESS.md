@@ -11,7 +11,7 @@
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
 | **Current module** | M6b DONE -> Ready for M6c (Abstention & tiers) |
-| **Last green commit SHA** | pending M6b commit |
+| **Last green commit SHA** | 43c368d |
 | **Next concrete action** | Start M6c on branch `m6c-abstain`: write M-7 abstention & tier tests first |
 | **Open blockers** | none |
 | **Descoped so far** | none |
@@ -31,7 +31,7 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE` · `DESCOPED`
 | M4 | Features & comparables | A | DONE | 205/205 | 95% | PASS | 4f56f6c |
 | M5 | Base quantile model | A | DONE | 212/212 | 95% | PASS | 3984931 |
 | M6a | CQR | A | DONE | 217/217 | 95% | PASS | 717dae4 |
-| M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | pending |
+| M6b | Mondrian calibration | B | DONE | 221/221 | 95% | PASS | 43c368d |
 | M6c | Abstention & tiers | B | TODO | - | - | - | - |
 | M6d | ACI (drift) | C | TODO | - | - | - | - |
 | M7 | Engine + CLI (A) / API (B) | A/B | TODO | - | - | - | - |
@@ -350,7 +350,7 @@ Started: 2026-12-05 03:06 IST   Finished: 2026-12-05 03:15 IST
 **Known limitations / tech debt:** Static CQR is marginal and assumes exchangeability; segment-wise validity (M6b), abstention (M6c), and drift adaptation (M6d) follow next.
 **Handoff to next module:** M6b (`conformal/mondrian.py`) can build on `cqr_correction` and `apply_cqr`.
 
-### M6b: Mondrian calibration      Status: DONE      Branch: m6b-mondrian      Final SHA: pending
+### M6b: Mondrian calibration      Status: DONE      Branch: m6b-mondrian      Final SHA: 43c368d
 Started: 2026-12-05 03:17 IST   Finished: 2026-12-05 03:28 IST
 
 **Plan:**
