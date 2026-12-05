@@ -19,21 +19,41 @@ Key decisions (`docs/DECISIONS.md`):
 
 ## 3. Mathematical Formulation
 
-1. **Credit Spread Target:** For bond $i$ of tenor $\tau_i$ at date $t$ over NSS curve $c(\tau_i;\theta_t)$:
-   $$s_{i,t} = \bigl(\mathrm{ytm}_{i,t} - c(\tau_i;\theta_t)\bigr)\times 100\;\text{(bps)}$$
+**1. Credit Spread Target:** For bond $i$ of tenor $\tau$ at date $t$ over NSS curve $c(\tau; \theta)$:
 
-2. **Quantile Regression:** LightGBM estimates $\hat{q}_{\alpha/2}(x), \hat{q}_{0.5}(x), \hat{q}_{1-\alpha/2}(x)$ under pinball loss $\rho_\tau(u)=u(\tau-\mathbf{1}[u<0])$, sorted isotonically so $\hat{q}_{\alpha/2}\le\hat{q}_{0.5}\le\hat{q}_{1-\alpha/2}$.
+$$
+s_{i,t} = \bigl(\mathrm{ytm}_{i,t} - c(\tau_i; \theta_t)\bigr) \times 100 \quad (\text{bps})
+$$
 
-3. **Mondrian CQR Calibration:** Per segment $k=(\mathrm{rating\_bucket},\mathrm{liquidity\_tier})$ on held-out calibration data of size $n_k$, signed nonconformity scores and finite-sample quantile $Q_k$ give interval $C(x)$:
-   $$E_i = \max\bigl(\hat{q}_{\alpha/2}(x_i)-s_i,\; s_i-\hat{q}_{1-\alpha/2}(x_i)\bigr),\quad p_k=\frac{\lceil(n_k+1)(1-\alpha)\rceil}{n_k}$$
-   $$Q_k = \mathrm{Quantile}_{p_k}(E_{i\in k}),\qquad C(x)=\bigl[\hat{q}_{\alpha/2}(x)-Q_k,\; \hat{q}_{1-\alpha/2}(x)+Q_k\bigr]$$
-   Segments with $n_k < n_{\min}=30$ fall back to `POOLED` ($+\infty$ if $n<\alpha^{-1}-1$).
+**2. Quantile Regression:** LightGBM predicts conditional quantiles (sorted isotonically) under pinball loss $\rho(u) = u(\tau - \mathbf{1}[u < 0])$:
 
-4. **Adaptive Conformal Inference (ACI):** With online miscoverage $\mathrm{err}_t=\mathbf{1}[s_t\notin C_t(x_t)]$:
-   $$\alpha_{t+1} = \mathrm{clip}\bigl(\alpha_t + \gamma(\alpha-\mathrm{err}_t),\;0,\;0.99\bigr)$$
-   bounding long-run miscoverage deviation within $O(1/(\gamma T))$.
+$$
+\hat{q}_{\alpha/2}(x) \le \hat{q}_{0.5}(x) \le \hat{q}_{1-\alpha/2}(x)
+$$
 
-5. **Spread-to-Price Inversion:** Mapping $[y_{\mathrm{lo}},y_{\mathrm{hi}}]=c(\tau;\theta_t)+[s_{\mathrm{lo}},s_{\mathrm{hi}}]/100$ through strictly decreasing DCF price $P(y)$ yields $[\mathrm{price}_{\mathrm{lo}},\mathrm{price}_{\mathrm{hi}}]=[P(y_{\mathrm{hi}}),P(y_{\mathrm{lo}})]$, preserving exact price coverage $\ge 1-\alpha$.
+**3. Mondrian CQR Calibration:** Within each segment $k$ (`rating bucket` × `liquidity tier`) on chronological calibration data, nonconformity scores and finite-sample quantile $Q$ produce interval $C(x)$:
+
+$$
+E_i = \max\bigl(\hat{q}_{\alpha/2}(x_i) - s_i,\quad s_i - \hat{q}_{1-\alpha/2}(x_i)\bigr), \qquad p_k = \frac{\lceil (n_k + 1)(1 - \alpha) \rceil}{n_k}
+$$
+
+$$
+Q_k = \mathrm{Quantile}_{p_k}(E_{i \in k}), \qquad C(x) = \bigl[\hat{q}_{\alpha/2}(x) - Q_k,\quad \hat{q}_{1-\alpha/2}(x) + Q_k\bigr]
+$$
+
+Segments with fewer than $30$ calibration rows fall back to `POOLED` ($+\infty$ if total $n < \alpha^{-1} - 1$).
+
+**4. Adaptive Conformal Inference (ACI):** Online miscoverage feedback updates the target level after each observation, bounding long-run miscoverage deviation within $O(1 / (\gamma T))$:
+
+$$
+\alpha_{t+1} = \mathrm{clip}\bigl(\alpha_t + \gamma(\alpha - \mathrm{err}_t),\quad 0,\quad 0.99\bigr), \qquad \mathrm{err}_t = \mathbf{1}[s_t \notin C_t(x_t)]
+$$
+
+**5. Spread-to-Price Inversion:** Passing spread-implied yield bounds through strictly decreasing DCF clean price $P(y)$ transfers coverage ($\ge 1 - \alpha$) identically to price space:
+
+$$
+[y_{\mathrm{lo}}, y_{\mathrm{hi}}] = c(\tau; \theta_t) + \frac{[s_{\mathrm{lo}}, s_{\mathrm{hi}}]}{100}, \qquad [\mathrm{price}_{\mathrm{lo}}, \mathrm{price}_{\mathrm{hi}}] = \bigl[P(y_{\mathrm{hi}}),\quad P(y_{\mathrm{lo}})\bigr]
+$$
 
 ## 4. Invariants & Correctness Verification
 
