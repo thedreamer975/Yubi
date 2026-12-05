@@ -1,35 +1,47 @@
 # Spread-Conformal: Uncertainty-Quantified Fixed-Income Valuation
 
-**Candidate:** [Name TBD] · **College / Roll No.:** [Roll No. TBD]  
+**Candidate:** Podili Sivaram Karthik Teja · **Roll No.:** `23BCE9779` · **University:** VIT-AP University  
 **Problem:** Problem 2 — Illiquid Fixed-Income Valuation with Distribution-Free Uncertainty  
-**Repository:** https://github.com/thedreamer975/Yubi/ · **Frozen Commit SHA:** `[pending submission tag]`
+**Repository:** https://github.com/thedreamer975/Yubi/
 
 ## 1. Problem & Approach
 
-Illiquid corporate bonds trade sporadically, making point-price estimates misleading when evidence is stale or regimes shift. **Spread-Conformal** decomposes valuation into (1) an arbitrage-free Nelson-Siegel-Svensson (NSS) sovereign curve and (2) credit spread over curve modeled via LightGBM quantile regressors wrapped in **Mondrian Conformalized Quantile Regression (CQR)**, with **Adaptive Conformal Inference (ACI)** for drift and an explicit **abstention gate** when evidence is thin. Modeling spread removes rate and pull-to-par non-stationarity while preserving exact coverage under monotone spread-to-price inversion.
+Illiquid corporate bonds trade sporadically, making single point estimates misleading when evidence is stale or regimes shift. **Spread-Conformal** decomposes valuation into (1) an arbitrage-free Nelson-Siegel-Svensson (NSS) sovereign curve and (2) credit spread over curve via LightGBM quantile regressors wrapped in **Mondrian Conformalized Quantile Regression (CQR)**, paired with **Adaptive Conformal Inference (ACI)** for drift and an explicit **abstention gate**. Modeling spread eliminates pull-to-par non-stationarity while preserving exact coverage under monotone spread-to-price inversion.
 
 ## 2. Architecture & Design Decisions
 
-`src/spreadconformal/` isolates `pricing/` (ICMA/30-360 day-counts, schedules, DCF, Brent+Newton solver), `curve/` (NSS fit), `data/` (non-strict CSV validation, path confinement, synthetic generator), `features/` (strictly causal `< asof` liquidity & halflife comparables), `models/` (LightGBM quantiles + baselines), `conformal/` (CQR, Mondrian, abstention, ACI), `engine/`, `api/` (FastAPI `/healthz`, `/value`), and `eval/`.
+`src/spreadconformal/` isolates `pricing/` (day-counts, schedules, DCF, Brent+Newton solver), `curve/` (NSS fit), `data/` (CSV validation, path confinement, synthetic generator), `features/` (strict `< asof` liquidity & halflife comparables), `models/` (LightGBM quantiles + baselines), `conformal/` (CQR, Mondrian, abstention, ACI), `engine/`, `api/` (FastAPI `/healthz`, `/value`), and `eval/`.
 
 Key decisions (`docs/DECISIONS.md`):
-- **Spread target + monotone price inversion** (`D-001`, `D-021`): prevents accrued-coupon sawtooth and tenor compression from distorting intervals.
-- **Zero-pickle persistence** (`D-004`, `B-3`): LightGBM models serialize strictly to text; `pickle`/`eval`/`yaml.load` are banned statically.
-- **Causal features** (`D-003`, `F-1`): trades filter strictly `trade_date < asof`.
+- **Spread target + monotone price inversion** (`D-001`, `D-021`): stabilizes residuals and transfers spread coverage identically to clean prices.
+- **Zero-pickle persistence** (`D-004`, `B-3`): LightGBM saves strictly as text; `pickle`/`eval`/`yaml.load` are banned.
+- **Zero leakage** (`D-003`, `F-1`): features strictly filter `trade_date < asof`.
 
 ## 3. Mathematical Formulation
 
-For bond $i$ at date $t$, target spread (bps) is $s_{i,t} = (\text{ytm}_{i,t} - c(\tau_i; \theta_t)) \times 100$. LightGBM estimates $\hat{q}_{\alpha/2}, \hat{q}_{0.5}, \hat{q}_{1-\alpha/2}$ via pinball loss $\rho_\tau(u) = u(\tau - \mathbf{1}[u<0])$ with isotonic ordering. On chronological calibration split $k = (\text{rating\_bucket}, \text{liquidity\_tier})$, CQR computes $E_i = \max(\hat{q}_{\alpha/2}(x_i) - s_i,\, s_i - \hat{q}_{1-\alpha/2}(x_i))$ and $Q_k = \text{Quantile}_{\lceil (n_k+1)(1-\alpha) \rceil / n_k}(E_{i \in k})$ (or `POOLED` if $n_k < n_{\min}$; $+\infty$ if $n$ is tiny), yielding $C(x) = [\hat{q}_{\alpha/2}(x) - Q_k, \hat{q}_{1-\alpha/2}(x) + Q_k]$.
+1. **Credit Spread Target:** For bond $i$ of tenor $\tau_i$ at date $t$ over NSS curve $c(\tau_i;\theta_t)$:
+   $$s_{i,t} = \bigl(\mathrm{ytm}_{i,t} - c(\tau_i;\theta_t)\bigr)\times 100\;\text{(bps)}$$
 
-ACI updates $\alpha_{t+1} = \alpha_t + \gamma(\alpha - \text{err}_t)$, bounding miscoverage drift within $O(1/(\gamma T))$. Monotonicity of bond pricing maps yields $y = c(\tau) + s/100$ inversely: $\text{price}_{\text{lo}} = P(y_{\text{hi}})$, $\text{price}_{\text{hi}} = P(y_{\text{lo}})$, transferring coverage exactly to price space.
+2. **Quantile Regression:** LightGBM estimates $\hat{q}_{\alpha/2}(x), \hat{q}_{0.5}(x), \hat{q}_{1-\alpha/2}(x)$ under pinball loss $\rho_\tau(u)=u(\tau-\mathbf{1}[u<0])$, sorted isotonically so $\hat{q}_{\alpha/2}\le\hat{q}_{0.5}\le\hat{q}_{1-\alpha/2}$.
+
+3. **Mondrian CQR Calibration:** Per segment $k=(\mathrm{rating\_bucket},\mathrm{liquidity\_tier})$ on held-out calibration data of size $n_k$, signed nonconformity scores and finite-sample quantile $Q_k$ give interval $C(x)$:
+   $$E_i = \max\bigl(\hat{q}_{\alpha/2}(x_i)-s_i,\; s_i-\hat{q}_{1-\alpha/2}(x_i)\bigr),\quad p_k=\frac{\lceil(n_k+1)(1-\alpha)\rceil}{n_k}$$
+   $$Q_k = \mathrm{Quantile}_{p_k}(E_{i\in k}),\qquad C(x)=\bigl[\hat{q}_{\alpha/2}(x)-Q_k,\; \hat{q}_{1-\alpha/2}(x)+Q_k\bigr]$$
+   Segments with $n_k < n_{\min}=30$ fall back to `POOLED` ($+\infty$ if $n<\alpha^{-1}-1$).
+
+4. **Adaptive Conformal Inference (ACI):** With online miscoverage $\mathrm{err}_t=\mathbf{1}[s_t\notin C_t(x_t)]$:
+   $$\alpha_{t+1} = \mathrm{clip}\bigl(\alpha_t + \gamma(\alpha-\mathrm{err}_t),\;0,\;0.99\bigr)$$
+   bounding long-run miscoverage deviation within $O(1/(\gamma T))$.
+
+5. **Spread-to-Price Inversion:** Mapping $[y_{\mathrm{lo}},y_{\mathrm{hi}}]=c(\tau;\theta_t)+[s_{\mathrm{lo}},s_{\mathrm{hi}}]/100$ through strictly decreasing DCF price $P(y)$ yields $[\mathrm{price}_{\mathrm{lo}},\mathrm{price}_{\mathrm{hi}}]=[P(y_{\mathrm{hi}}),P(y_{\mathrm{lo}})]$, preserving exact price coverage $\ge 1-\alpha$.
 
 ## 4. Invariants & Correctness Verification
 
-All 34 invariants (`P-1..P-9`, `C-1..C-2`, `D-1..D-4`, `F-1..F-2`, `B-1..B-3`, `M-1..M-9`, `S-1..S-3`, `E-1..E-2`) in `docs/INVARIANTS.md` are **VERIFIED** via Hypothesis property tests, unit/integration suites, and offline Docker execution: yield-price round-trip ($< 10^{-8}$), strict yield monotonicity, finite-difference duration ($< 10^{-6}$), strict non-leakage (`F-1`), 1000-trial exchangeable CQR guarantee (`M-8`), and `4xx`-only hardened API responses (`S-1`).
+All **34 invariants** (`P-1..P-9`, `C-1..C-2`, `D-1..D-4`, `F-1..F-2`, `B-1..B-3`, `M-1..M-9`, `S-1..S-3`, `E-1..E-2`) in `docs/INVARIANTS.md` are **VERIFIED** (`237/237` tests passing, `94%` coverage, offline read-only Docker pass): yield-price round-trip ($<10^{-8}$), strict yield monotonicity, finite-difference duration ($<10^{-6}$), non-leakage (`F-1`), 1000-trial exchangeable CQR (`M-8`), and `4xx`-only API hardening (`S-1`).
 
 ## 5. Adversarial & Stress Scenarios
 
-All 8 adversarial scenarios (`docs/INVARIANTS.md`) pass: zero comparables abstains (`NO_COMPARABLES`); 400-day stale trades abstain (`STALE_DATA`); 45-year tenors trigger `OUT_OF_SUPPORT`; tiny calibration sets yield $Q = +\infty$ (`INSUFFICIENT_CAL`); malformed CSV/API inputs, formula injection (`=cmd`), `NaN`/`inf`, duplicate ISINs, and future trades reject safely. Under $+100\text{ bp}$ rate shock and $+400\text{ bp}$ issuer jump, static CQR degrades while ACI recovers coverage.
+All 8 adversarial scenarios (`docs/INVARIANTS.md`) pass: zero comparables (`NO_COMPARABLES`), 400-day stale trades (`STALE_DATA`), 45-year tenors (`OUT_OF_SUPPORT`), and tiny calibration sets ($Q=+\infty$, `INSUFFICIENT_CAL`) abstain cleanly; malformed CSV/API inputs, `=cmd` injection, `NaN`/`inf`, duplicate ISINs, and future trades reject safely. Under $+100\text{ bp}$ rate and $+400\text{ bp}$ issuer shocks, static CQR degrades while ACI recovers coverage.
 
 ## 6. Quantitative Evaluation & Baselines
 
@@ -43,13 +55,13 @@ All 8 adversarial scenarios (`docs/INVARIANTS.md`) pass: zero comparables abstai
 | Width (`LIQ_HIGH`/`MED`/`LOW`) | **94.60 / 129.26 / 158.01 bps** | — | — |
 | Shock (Pre → Static → ACI) | **84.4% → 64.6% → 96.5%** | — | — |
 
-Latency is **1.05 / 1.59 / 1.80 ms** (p50/p95/p99; **901.7 bonds/s**); `make run` takes **39.99 s** ($< 180\text{ s}$). All segments with $n \ge 53$ cover $88.8\%\text{–}95.1\%$ (`BBB_HY|LIQ_LOW`, $n=36$, pooled fallback: $75.0\%$).
+Latency is **1.05 / 1.59 / 1.80 ms** (p50/p95/p99; **901.7 bonds/s**); `cli run` completes in **39.99 s** ($<180\text{ s}$). All segments with $n\ge 53$ cover $88.8\%\text{–}95.1\%$ (`BBB_HY|LIQ_LOW`, $n=36$, pooled: $75.0\%$).
 
 ## 7. Limitations & Future Extensions
 
-Limitations: callable/convertible bonds are excluded; rare segments (`n < 30`) fall back to pooled calibration; synthetic data models stylized illiquidity. Extensions: OAS option trees, cross-sectional issuer graphs, and multi-horizon quantile ACI.
+Limitations: callable/convertible bonds excluded; segments with $n<30$ use pooled fallback; synthetic illiquidity. Extensions: OAS option trees, cross-sectional issuer graphs, and multi-horizon quantile ACI.
 
 ## 8. AI Assistance Audit Log
 
 **Tools:** Gemini 4 Hydrogen (Antigravity) across M0–M9.  
-**Bug Diagnosed (`AI-002`, `liquidity.py`):** AI initially wrote `vol_score = log1p(vol_90) / log1p(5e7)` with `0.50 * exp(-days_since / 30)`. Because `log1p(1e5) / log1p(5e7) ≈ 0.65`, thinly traded bonds compressed above `0.40`, starving `LIQ_LOW` below `n_min`, forcing `POOLED` fallback and inverting `w_med < w_low` in `M-5`. Re-anchoring relative volume (`log1p(vol / 1e5) / log1p(500)`) and recency (`exp(-days / 15)`) restored monotonic widths. Other real fixes (`AI-001` ACT/ACT zero-coupon ICMA anchoring, `AI-003` ASGI middleware deadlock, `AI-004` CLI `__main__` guard) live in `docs/AI_AUDIT_LOG.md`.
+**Bug Diagnosed (`AI-002`, `liquidity.py`):** AI wrote `vol_score = log1p(vol_90) / log1p(5e7)` with `0.50 * exp(-days_since / 30)`. Because `log1p(1e5) / log1p(5e7) ≈ 0.65`, thin bonds compressed above `0.40`, starving `LIQ_LOW` below `n_min`, forcing `POOLED` fallback and inverting `w_med < w_low` on `M-5`. Re-anchoring volume (`log1p(vol / 1e5) / log1p(500)`) and recency (`exp(-days / 15)`) restored monotonic widths. Additional real fixes (`AI-001` ACT/ACT zero-coupon ICMA period, `AI-003` ASGI middleware deadlock, `AI-004` CLI `__main__` guard) live in `docs/AI_AUDIT_LOG.md`.

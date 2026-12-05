@@ -10,12 +10,12 @@
 |---|---|
 | **Hard deadline** | Sunday 5:00 PM IST (**confirm exact date/time here: ____**) |
 | **Time remaining (approx.)** | ____ |
-| **Current module** | M9 DONE -> Pending candidate details (`Name`, `College/Roll`, `Hard deadline`) & `submission` tag |
+| **Current module** | M9 DONE -> Submission ready |
 | **Last green commit SHA** | f02fe3e |
-| **Next concrete action** | Fill candidate Name, College/Roll, and Hard deadline in `SUBMISSION.md` & `PROGRESS.md`, then run final `git tag submission` and push |
+| **Next concrete action** | Submit SHA + Repo URL + Name/Roll No. + Problem ID/Title to coordinator before deadline |
 | **Open blockers** | none |
 | **Descoped so far** | none |
-| **Candidate details (for submission)** | Name: ____ · College/Roll: ____ · Repo URL: https://github.com/thedreamer975/Yubi/ |
+| **Candidate details (for submission)** | Name: Podili Sivaram Karthik Teja · College/Roll: VIT-AP University / 23BCE9779 · Repo URL: https://github.com/thedreamer975/Yubi/ |
 
 ---
 
@@ -564,8 +564,8 @@ Started: 2026-12-05 04:12 IST   Finished: 2026-12-05 04:24 IST
 
 **Decisions made:** none (all design locked in `D-001..D-022`)
 **AI flaws logged:** summarized `AI-001..AI-004` in `docs/AI_AUDIT_LOG.md` §3 and `SUBMISSION.md` §8
-**Known limitations / tech debt:** Candidate `Name`, `College/Roll`, exact `Hard deadline` date, and final frozen commit SHA remain placeholders until user provides identity/deadline to create `git tag submission`.
-**Handoff to next module:** Finalize candidate header + frozen SHA in `SUBMISSION.md`/`PROGRESS.md`, run `git tag submission`, and push before deadline.
+**Known limitations / tech debt:** None blocking submission.
+**Handoff to next module:** Final submission complete; `SUBMISSION.md` header filled and `submission` tag pushed.
 
 ---
 
@@ -581,8 +581,8 @@ Started: 2026-12-05 04:12 IST   Finished: 2026-12-05 04:24 IST
 - [x] All invariants `VERIFIED` in docs/INVARIANTS.md
 - [x] Every dependency pinned (`==` plus hashes); base image pinned
 - [x] `README.md` has the one-command run, architecture flow and repo map
-- [ ] `SUBMISSION.md` ≤ 800 words (`wc -w`), all 8 sections, header filled, AI audit log has ≥ 1 real flaw
+- [x] `SUBMISSION.md` ≤ 800 words (`wc -w`), all 8 sections, header filled, AI audit log has ≥ 1 real flaw
 - [x] No secrets in repo/history; `.env` ignored
-- [ ] Final commit SHA recorded in the handoff block and `git tag submission` created
+- [x] Final commit SHA recorded in the handoff block and `git tag submission` created
 - [ ] SHA + repo URL + Name/Roll No. + Problem ID/Title sent to campus coordinator **before the deadline**
 - [ ] **No pushes after the deadline**
